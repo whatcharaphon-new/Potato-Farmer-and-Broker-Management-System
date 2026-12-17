@@ -1,0 +1,377 @@
+/* ==========================================================
+   BROKER FARMER HISTORY — LIST ONLY
+   ทุก selector จำกัดอยู่ภายใน body.broker-history-list-page
+   ไม่กระทบ Navbar หรือหน้า Detail
+   ========================================================== */
+body.broker-history-list-page {
+    background: #fbfaf5;
+    color: #0f172a;
+    font-family: "Noto Sans Thai", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+body.broker-history-list-page .bhl-page {
+    max-width: 1220px;
+    padding: 0 20px;
+    margin: 24px auto 70px;
+}
+body.broker-history-list-page .bhl-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+body.broker-history-list-page .bhl-back-btn {
+    width: 45px;
+    height: 45px;
+    flex: 0 0 45px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #e4dfd2;
+    border-radius: 13px;
+    background: #fff;
+    color: #405571;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(15,23,42,.045);
+    transition: background .2s, transform .2s, color .2s;
+}
+body.broker-history-list-page .bhl-back-btn:hover {
+    background: #f0fdf4;
+    color: #15803d;
+    transform: translateX(-2px);
+}
+body.broker-history-list-page .bhl-header-icon {
+    width: 60px;
+    height: 60px;
+    flex: 0 0 60px;
+    display: grid;
+    place-items: center;
+    border-radius: 17px;
+    color: #fff;
+    font-size: 23px;
+    background: linear-gradient(135deg, #16a34a 4%, #d58b07 100%);
+    box-shadow: 0 8px 20px rgba(22,163,74,.14);
+}
+body.broker-history-list-page .bhl-heading { min-width: 0; }
+body.broker-history-list-page .bhl-eyebrow {
+    display: block;
+    color: #13823d;
+    letter-spacing: .09em;
+    font-weight: 900;
+    font-size: 10px;
+    line-height: 1.5;
+}
+body.broker-history-list-page .bhl-heading h1 {
+    margin: 1px 0 4px;
+    font-size: clamp(23px, 2.4vw, 31px);
+    line-height: 1.3;
+    font-weight: 900;
+    color: #071b35;
+}
+body.broker-history-list-page .bhl-heading p {
+    margin: 0;
+    color: #60758f;
+    font-size: 13px;
+}
+body.broker-history-list-page .bhl-heading p strong { color: #263a53; font-weight: 850; }
+body.broker-history-list-page .bhl-farmer-code { color: #13823d; margin-left: 6px; font-weight: 800; }
+
+/* Rounded tab panel matching the farmer's registered-cycle list */
+body.broker-history-list-page .bhl-filter-bar {
+    display: flex;
+    align-items: center;
+    min-height: 70px;
+    margin-bottom: 23px;
+    padding: 8px;
+    border: 1px solid #dce5ee;
+    border-radius: 19px;
+    background: #fff;
+    box-shadow: 0 4px 17px rgba(15,23,42,.035);
+}
+body.broker-history-list-page .bhl-active-tab {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-height: 53px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    color: #fff;
+    background: #b94b05;
+    font-size: 14px;
+    font-weight: 850;
+}
+body.broker-history-list-page .bhl-active-tab > i { font-size: 16px; }
+body.broker-history-list-page .bhl-count {
+    min-width: 26px;
+    min-height: 26px;
+    display: grid;
+    place-items: center;
+    padding: 2px 6px;
+    border-radius: 100px;
+    background: rgba(255,255,255,.22);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* Compact horizontal cards, no status text or status badges */
+body.broker-history-list-page .bhl-cycle-list { display: grid; gap: 15px; }
+body.broker-history-list-page .bhl-cycle-card {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    min-height: 105px;
+    padding: 18px 22px;
+    border: 1px solid #dce6f0;
+    border-radius: 21px;
+    background: #fff;
+    box-shadow: 0 7px 23px rgba(15,23,42,.045);
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+body.broker-history-list-page .bhl-cycle-card:hover {
+    transform: translateY(-2px);
+    border-color: #aad7bc;
+    box-shadow: 0 10px 24px rgba(15,23,42,.065);
+}
+body.broker-history-list-page .bhl-cycle-icon {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: #fff4e9;
+    color: #ef6209;
+    font-size: 23px;
+}
+body.broker-history-list-page .bhl-cycle-content { flex: 1; min-width: 0; }
+body.broker-history-list-page .bhl-cycle-content h2 {
+    margin: 0 0 3px;
+    color: #071b35;
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 900;
+}
+body.broker-history-list-page .bhl-cycle-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 15px;
+    color: #637895;
+    font-size: 12px;
+}
+body.broker-history-list-page .bhl-cycle-meta span { display: inline-flex; align-items: center; gap: 6px; }
+body.broker-history-list-page .bhl-cycle-meta i { color: #dc6714; font-size: 12px; }
+body.broker-history-list-page .bhl-detail-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 45px;
+    padding: 11px 19px;
+    color: #fff;
+    background: #ee5809;
+    border: 1px solid #e65306;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 850;
+    text-decoration: none;
+    box-shadow: 0 4px 11px rgba(234,88,12,.18);
+    white-space: nowrap;
+    transition: background .2s, transform .2s, box-shadow .2s;
+}
+body.broker-history-list-page .bhl-detail-button:hover {
+    background: #d94e04;
+    border-color: #d94e04;
+    color: #fff;
+    box-shadow: 0 6px 15px rgba(234,88,12,.22);
+    transform: translateY(-2px);
+}
+body.broker-history-list-page .bhl-back-btn:focus-visible,
+body.broker-history-list-page .bhl-detail-button:focus-visible {
+    outline: 3px solid rgba(22,163,74,.38);
+    outline-offset: 3px;
+}
+body.broker-history-list-page .bhl-empty {
+    padding: 55px 24px;
+    text-align: center;
+    border: 1px dashed #d4e2d7;
+    border-radius: 19px;
+    background: #fff;
+}
+body.broker-history-list-page .bhl-empty-icon {
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 13px;
+    border-radius: 16px;
+    color: #15964b;
+    background: #ebfbee;
+    font-size: 26px;
+}
+
+
+/* ======================================
+   FARMER NAME HIGHLIGHT
+====================================== */
+
+.broker-history-list-page .bhl-farmer-identity {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 9px;
+}
+
+.broker-history-list-page .bhl-farmer-label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.broker-history-list-page .bhl-farmer-name {
+    color: #166534;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.broker-history-list-page .bhl-farmer-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 28px;
+    padding: 3px 11px;
+
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 850;
+}
+
+
+/* ==========================================
+   BROKER FARMER HISTORY
+   NET PRODUCTION DISPLAY
+========================================== */
+
+/* กล่องผลผลิตสุทธิ */
+
+body.broker-history-list-page .bhl-net-yield {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 4px 12px;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin-top: 10px;
+    padding: 7px 12px;
+
+    border: 1px solid #c7e9d2;
+    border-radius: 10px;
+
+    background: #f0fcf4;
+}
+
+/* หัวข้อผลผลิตสุทธิ */
+
+body.broker-history-list-page .bhl-net-yield-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    color: #226441;
+}
+
+body.broker-history-list-page .bhl-net-yield-label i {
+    color: #159348;
+    font-size: 13px;
+}
+
+/* ตัวเลขผลผลิตสุทธิ */
+
+body.broker-history-list-page .bhl-net-yield-value {
+    color: #116634;
+
+    font-size: 17px;
+    font-weight: 900;
+
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+body.broker-history-list-page .bhl-net-yield-value small {
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* ยังไม่มีข้อมูลการรับซื้อ */
+
+body.broker-history-list-page .bhl-net-yield-empty {
+    color: #67778a;
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 480px) {
+
+    body.broker-history-list-page .bhl-net-yield {
+        padding: 7px 10px;
+    }
+
+    body.broker-history-list-page .bhl-net-yield-value {
+        font-size: 16px;
+    }
+}
+
+
+@media (max-width: 576px) {
+    .broker-history-list-page .bhl-farmer-name {
+        font-size: 19px;
+    }
+}
+
+body.broker-history-list-page .bhl-empty h2 { font-size: 18px; font-weight: 900; margin: 0 0 6px; }
+body.broker-history-list-page .bhl-empty p { margin: 0; font-size: 13px; color: #66758b; }
+
+@media (max-width: 720px) {
+    body.broker-history-list-page .bhl-page { padding: 0 14px; margin-top: 17px; }
+    body.broker-history-list-page .bhl-header { gap: 11px; }
+    body.broker-history-list-page .bhl-header-icon { flex-basis: 48px; width: 48px; height: 48px; font-size: 20px; }
+    body.broker-history-list-page .bhl-heading h1 { font-size: 22px; }
+    body.broker-history-list-page .bhl-cycle-card { flex-wrap: wrap; gap: 12px; padding: 17px; }
+    body.broker-history-list-page .bhl-cycle-icon { width: 44px; height: 44px; flex-basis: 44px; font-size: 19px; }
+    body.broker-history-list-page .bhl-cycle-content { flex-basis: calc(100% - 60px); }
+    body.broker-history-list-page .bhl-cycle-content h2 { font-size: 18px; }
+    body.broker-history-list-page .bhl-detail-button { margin-left: auto; }
+}
+@media (max-width: 380px) {
+    body.broker-history-list-page .bhl-header-icon { display: none; }
+    body.broker-history-list-page .bhl-detail-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.broker-history-list-page .bhl-cycle-card,
+    body.broker-history-list-page .bhl-back-btn,
+    body.broker-history-list-page .bhl-detail-button { transition: none; }
+    body.broker-history-list-page .bhl-cycle-card:hover,
+    body.broker-history-list-page .bhl-back-btn:hover,
+    body.broker-history-list-page .bhl-detail-button:hover { transform: none; }
+}

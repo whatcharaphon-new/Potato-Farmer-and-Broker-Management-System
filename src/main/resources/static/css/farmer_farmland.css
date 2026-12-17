@@ -1,0 +1,1149 @@
+
+/* =========================================
+   FARMER FARMLAND PAGE
+========================================= */
+
+:root {
+    --farm-deep: #126b3d;
+    --farm-green: #158545;
+    --farm-bright: #17aa54;
+    --farm-border: #e2eae5;
+    --farm-muted: #6b7981;
+    --farm-text: #132b21;
+}
+
+body {
+    font-family: 'Noto Sans Thai', sans-serif;
+    background: #f7f9f6;
+    color: var(--farm-text);
+}
+
+.farm-page {
+    max-width: 1190px;
+    min-height: 65vh;
+}
+
+.farm-eyebrow {
+    color: var(--farm-deep);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+}
+
+.farm-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 21px;
+}
+
+.farm-page-heading h1 {
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 800;
+    margin: 5px 0 3px;
+}
+
+.farm-page-heading p {
+    color: var(--farm-muted);
+    font-size: .9rem;
+    margin: 0;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.farm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 39px;
+    padding: 9px 15px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    font: 700 .84rem 'Noto Sans Thai', sans-serif;
+    cursor: pointer;
+    transition:
+        background .18s,
+        border-color .18s,
+        box-shadow .18s;
+    white-space: nowrap;
+}
+
+.farm-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.farm-btn-primary {
+    background: linear-gradient(115deg, #147c41, #1cb55d);
+    border-color: #189548;
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(19, 136, 66, .14);
+}
+
+.farm-btn-primary:hover {
+    color: #fff;
+    background: #117b3a;
+}
+
+.farm-btn-outline {
+    color: #137243;
+    background: #fff;
+    border-color: #c7e2d1;
+}
+
+.farm-btn-outline:hover {
+    color: #12693b;
+    background: #ecf8ef;
+}
+
+.farm-notice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 14px;
+    border-radius: 12px;
+}
+
+/* =========================================
+   FARMLAND OVERVIEW
+========================================= */
+
+.farm-overview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 14px;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid var(--farm-border);
+    border-radius: 18px;
+}
+
+.farm-overview-copy {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.farm-overview-icon {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    flex: 0 0 48px;
+    align-items: center;
+    justify-content: center;
+    background: #ecf3ff;
+    color: #2866c9;
+    border-radius: 13px;
+    font-size: 1.2rem;
+}
+
+.farm-overview-copy h2 {
+    font-size: 1.24rem;
+    font-weight: 800;
+    margin: 3px 0;
+}
+
+.farm-overview-copy p {
+    font-size: .84rem;
+    color: var(--farm-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.farm-overview-stats {
+    min-width: 280px;
+    padding: 12px 18px;
+    border: 1px solid #ade4bd;
+    border-radius: 13px;
+    background: #f2fbf5;
+}
+
+.farm-overview-stats > span {
+    display: block;
+    color: #0c7738;
+    font-weight: 750;
+    font-size: .75rem;
+}
+
+.farm-overview-stats > strong {
+    display: block;
+    color: #096631;
+    font-size: clamp(1.15rem, 2.4vw, 1.57rem);
+    font-weight: 900;
+    line-height: 1.6;
+}
+
+.farm-overview-stats > small {
+    display: block;
+    color: #126a3c;
+    font-size: .73rem;
+}
+
+.farm-overview-stats i {
+    margin-right: 4px;
+}
+
+/* =========================================
+   FARMLAND CARDS
+========================================= */
+
+.farm-land-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+}
+
+.farm-land-card {
+    padding: 14px 16px 0;
+    background: #fff;
+    border: 1px solid #bce8c8;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(27, 83, 44, .035);
+    scroll-margin-top: 95px;
+    overflow: hidden;
+}
+
+.farm-land-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e7ede8;
+}
+
+.farm-land-ident {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+}
+
+.farm-land-number-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    color: #f07712;
+    background: #fff0d9;
+}
+
+.farm-land-ident small {
+    display: block;
+    color: #526b95;
+    font-size: .65rem;
+    font-weight: 900;
+    letter-spacing: .035em;
+}
+
+.farm-land-id {
+    letter-spacing: 0;
+    font-weight: 600;
+}
+
+.farm-land-ident h3 {
+    font-size: 1.01rem;
+    font-weight: 850;
+    margin: 2px 0 0;
+}
+
+.farm-land-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.farm-area-pill {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    background: #f0fcf4;
+    color: #116c39;
+    border: 1px solid #bfe8cb;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: .77rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.farm-btn-edit {
+    padding: 6px 10px;
+    min-height: 33px;
+    color: #4d5d69;
+    background: #fff;
+    border-color: #e0e7e3;
+    font-size: .76rem;
+}
+
+.farm-btn-edit:hover {
+    background: #f4f8f5;
+}
+
+/* =========================================
+   FARMLAND INFORMATION
+========================================= */
+
+.farm-land-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr;
+    gap: 10px;
+    padding: 11px 0 12px;
+}
+
+.farm-land-info-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    min-height: 105px;
+    padding: 13px;
+    border: 1px solid #e3ebe7;
+    background: #fbfcfb;
+    border-radius: 11px;
+}
+
+.farm-land-info-item > div {
+    min-width: 0;
+}
+
+.farm-land-info-item small {
+    display: block;
+    color: #748390;
+    font-size: .75rem;
+    margin-bottom: 5px;
+}
+
+.farm-land-info-item strong {
+    display: block;
+    font-size: .88rem;
+    font-weight: 800;
+    color: #192c3d;
+    overflow-wrap: anywhere;
+}
+
+.farm-info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: .84rem;
+}
+
+.farm-info-icon.blue {
+    background: #ebf2ff;
+    color: #2c68d9;
+}
+
+.farm-info-icon.indigo {
+    background: #eff1ff;
+    color: #4e6de7;
+}
+
+.farm-info-icon.green {
+    background: #ddf7e6;
+    color: #16a052;
+}
+
+/* =========================================
+   TITLE DEED DOCUMENT
+========================================= */
+
+.farm-land-document {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 12px;
+    min-width: 0;
+    background: #f3fbf5;
+    border: 1px solid #c9e8d2;
+    border-radius: 11px;
+}
+
+.farm-document-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.farm-document-heading div {
+    min-width: 0;
+}
+
+.farm-document-heading strong {
+    display: block;
+    color: #0f672f;
+    font-size: .83rem;
+    font-weight: 850;
+}
+
+.farm-document-heading small {
+    display: block;
+    color: #647a6d;
+    font-size: .7rem;
+}
+
+.farm-view-deed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 34px;
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    color: #fff;
+    background: linear-gradient(100deg, #148044, #17a74e);
+    font-size: .82rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.farm-view-deed:hover {
+    background: #11713a;
+}
+
+/* =========================================
+   COLLAPSIBLE REGISTRATION HISTORY
+========================================= */
+
+.farm-history-wrap {
+    margin: 0 -16px;
+    border-top: 1px solid #e5ece8;
+    background: #fcfdfc;
+}
+
+.farm-history-toggle {
+    width: 100%;
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: transparent;
+    border: 0;
+    color: #273f35;
+    font-size: .85rem;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+}
+
+.farm-history-toggle:hover {
+    background: #f1f9f4;
+}
+
+.farm-history-toggle-left {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.farm-history-toggle-left > i {
+    color: var(--farm-green);
+}
+
+.farm-history-count {
+    display: inline-flex;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #e6f5eb;
+    color: #137342;
+    font-size: .71rem;
+}
+
+.farm-history-toggle-right {
+    color: #56806b;
+    font-size: .74rem;
+    white-space: nowrap;
+}
+
+.farm-history-toggle-right i {
+    margin-left: 4px;
+    transition: transform .2s;
+}
+
+.farm-history-toggle[aria-expanded="true"]
+.farm-history-toggle-right i {
+    transform: rotate(180deg);
+}
+
+.farm-history-content {
+    padding: 6px 15px 15px;
+    border-top: 1px solid #e8efe8;
+}
+
+.farm-history-empty {
+    padding: 17px 6px;
+    color: #7a8781;
+    font-size: .84rem;
+}
+
+.farm-history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 8px;
+    border-bottom: 1px solid #e8eee9;
+}
+
+.farm-history-row:last-child {
+    border-bottom: none;
+}
+
+.farm-history-details {
+    min-width: 0;
+    flex: 1;
+}
+
+.farm-history-details > strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: .87rem;
+    font-weight: 800;
+}
+
+.farm-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: #6c7c74;
+    font-size: .73rem;
+}
+
+.farm-history-meta i {
+    margin-right: 4px;
+}
+
+.farm-status-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.farm-status {
+    display: inline-flex;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f0f2f0;
+    color: #66746b;
+    font-size: .68rem;
+    font-weight: 750;
+}
+
+.farm-status.approved {
+    background: #e3f9e7;
+    color: #11813d;
+}
+
+.farm-status.pending {
+    background: #fff4df;
+    color: #a76c0b;
+}
+
+.farm-status.rejected {
+    background: #ffe7e8;
+    color: #bb3643;
+}
+
+.farm-cycle-status {
+    font-size: .7rem;
+    color: #697c6e;
+}
+
+.farm-rejection-note {
+    margin: 7px 0 0;
+    color: #b23a47;
+    font-size: .75rem;
+}
+
+.farm-history-link {
+    padding: 7px 11px;
+    min-height: 34px;
+    font-size: .74rem;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.farm-empty {
+    padding: 42px 16px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #b6dac2;
+    border-radius: 16px;
+}
+
+.farm-empty > span {
+    color: var(--farm-green);
+    font-size: 2rem;
+}
+
+.farm-empty h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.farm-empty p {
+    font-size: .88rem;
+    color: #708073;
+}
+
+/* =========================================
+   ADD / EDIT FARMLAND MODAL
+========================================= */
+
+.farm-form-modal {
+    font-family: 'Noto Sans Thai', sans-serif;
+}
+
+.farm-form-modal .modal-dialog {
+    max-width: 800px;
+}
+
+.farm-form-modal .modal-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 19px;
+    box-shadow: 0 26px 80px rgba(12, 44, 26, .26);
+}
+
+.farm-form-modal form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100dvh - 45px);
+}
+
+.farm-modal-header {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 20px 24px;
+    color: #fff;
+    background: linear-gradient(105deg, #176b42, #18ad59);
+    border-bottom: none;
+}
+
+.farm-modal-header .btn-close {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.farm-modal-heading {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+}
+
+.farm-modal-heading-icon {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .18);
+}
+
+.farm-modal-heading small {
+    display: block;
+    opacity: .87;
+    font-size: .67rem;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.farm-modal-heading h2 {
+    font-weight: 850;
+    font-size: 1.19rem;
+    margin: 2px 0;
+}
+
+.farm-modal-heading p {
+    font-size: .77rem;
+    margin: 0;
+    color: #e0f6e7;
+}
+
+.farm-form-modal .modal-body {
+    padding: 20px 24px;
+    overflow: auto;
+}
+
+.farm-form-modal .form-label {
+    font-size: .78rem;
+    font-weight: 750;
+    color: #304b3c;
+}
+
+.farm-form-modal .form-label em {
+    font-style: normal;
+    color: #cd4335;
+}
+
+.farm-form-modal .form-control {
+    border-radius: 10px;
+    border-color: #d7e2da;
+    min-height: 43px;
+    font: .86rem 'Noto Sans Thai', sans-serif;
+}
+
+.farm-form-modal .form-control:focus {
+    border-color: #40b66f;
+    box-shadow: 0 0 0 .2rem rgba(24, 155, 77, .13);
+}
+
+.farm-form-section-title {
+    font-size: .88rem;
+    color: #176d3e;
+    font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.farm-form-section-title i {
+    margin-right: 7px;
+}
+
+/* =========================================
+   AREA PREVIEW
+========================================= */
+
+.farm-area-preview {
+    background: #eef8f1;
+    border: 1px solid #cce9d5;
+    border-radius: 10px;
+    padding: 10px 13px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: .82rem;
+}
+
+.farm-area-preview strong {
+    color: #116a36;
+}
+
+/* =========================================
+   UPLOAD PREVIEW
+========================================= */
+
+.farm-upload-preview {
+    margin-top: 8px;
+    min-height: 92px;
+    border: 1px dashed #d3dfd5;
+    border-radius: 9px;
+    background: #f9fcfa;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.farm-upload-preview > span {
+    font-size: .7rem;
+    color: #98a79b;
+}
+
+.farm-upload-preview > img:not([hidden]) {
+    display: block;
+    max-width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+}
+
+.farm-upload-preview:has(img:not([hidden])) > span {
+    display: none;
+}
+
+.farm-upload-preview img[hidden] {
+    display: none !important;
+}
+
+.farm-modal-note,
+.farm-upload-warning {
+    font-size: .75rem;
+    color: #718378;
+    margin: 12px 0 0;
+}
+
+.farm-modal-note i,
+.farm-upload-warning i {
+    margin-right: 5px;
+    color: var(--farm-green);
+}
+
+.farm-modal-footer {
+    padding: 12px 24px;
+    border-top: 1px solid #edf0ed;
+    background: #fff;
+}
+
+/* =========================================
+   FULLSCREEN TITLE DEED IMAGE VIEWER
+========================================= */
+
+body.farm-viewer-open {
+    overflow: hidden;
+}
+
+.farm-image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, .94);
+}
+
+.farm-image-viewer.is-open {
+    display: flex;
+}
+
+.farm-viewer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    max-width: 90vw;
+}
+
+.farm-viewer-content img {
+    max-width: 86vw;
+    max-height: 82vh;
+    max-height: 82dvh;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+}
+
+.farm-image-counter {
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .92);
+    color: #253344;
+    font-size: .77rem;
+    font-weight: 850;
+}
+
+.farm-viewer-close,
+.farm-viewer-arrow {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #223344;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.farm-viewer-close {
+    top: 20px;
+    right: 24px;
+}
+
+.farm-viewer-prev {
+    top: 50%;
+    left: 24px;
+    transform: translateY(-50%);
+}
+
+.farm-viewer-next {
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+}
+
+.farm-viewer-arrow[hidden] {
+    display: none;
+}
+
+.farm-viewer-close:hover,
+.farm-viewer-arrow:hover {
+    background: #e6f5ea;
+}
+
+/* =========================================
+   REALISTIC FARMLAND FORM
+   VALIDATION AND INPUT GUIDANCE
+========================================= */
+
+/* ข้อความแนะนำใต้ช่องกรอก */
+.farm-form-modal .farm-field-hint {
+    margin-top: 7px;
+    color: #6b7b72;
+    font-size: .76rem;
+    line-height: 1.65;
+}
+
+.farm-form-modal .farm-field-hint i {
+    color: #15944c;
+    margin-right: 4px;
+}
+
+/* ข้อความแจ้งข้อมูลไม่ถูกต้อง */
+.farm-form-modal .farm-field-error {
+    color: #bc3434;
+    font-size: .77rem;
+    font-weight: 700;
+    min-height: 0;
+    margin-top: 5px;
+}
+
+.farm-form-modal .farm-field-error:empty {
+    display: none;
+}
+
+/* หัวข้อขนาดพื้นที่ */
+.farm-form-modal .farm-area-section-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 3px;
+    border-top: 1px solid #e8eee9;
+    padding-top: 16px;
+}
+
+.farm-form-modal .farm-area-section-head strong {
+    color: #166534;
+    font-size: .91rem;
+}
+
+.farm-form-modal .farm-area-section-head i {
+    margin-right: 7px;
+}
+
+.farm-form-modal .farm-area-section-head small {
+    color: #667a71;
+    font-size: .75rem;
+}
+
+/* ช่องกรอกหน่วยพื้นที่ */
+.farm-form-modal .farm-unit-input {
+    position: relative;
+}
+
+.farm-form-modal .farm-unit-input .form-control {
+    padding-right: 53px;
+}
+
+.farm-form-modal .farm-unit-input span {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: .78rem;
+    color: #62756c;
+    pointer-events: none;
+}
+
+/* สรุปพื้นที่และสถานะผิดพลาด */
+.farm-form-modal .farm-area-preview {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.farm-form-modal .farm-area-preview.is-invalid {
+    background: #fff4f4;
+    border-color: #f6b8b8;
+}
+
+.farm-form-modal .farm-area-preview.is-invalid strong {
+    color: #b91c1c;
+}
+
+/* กล่อง Error หลัก */
+.farm-form-modal .farm-form-error {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: .86rem;
+}
+
+.farm-form-modal .farm-form-error i {
+    margin-top: 3px;
+}
+
+/* แจ้งให้เลือกภาพใหม่เมื่อบันทึกผิดพลาด */
+.farm-form-modal .farm-upload-warning {
+    padding: 9px 12px;
+    border: 1px solid #f4d7a9;
+    background: #fffbeb;
+    color: #925400;
+    border-radius: 9px;
+}
+
+/* คำแนะนำขนาดพื้นที่ */
+.farm-form-modal .farm-area-guidance {
+    font-size: .75rem;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 960px) {
+    .farm-land-info-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .farm-land-document {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .farm-view-deed {
+        max-width: 210px;
+    }
+}
+
+@media (max-width: 700px) {
+    .farm-overview {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 15px;
+    }
+
+    .farm-overview-stats {
+        min-width: 0;
+    }
+
+    .farm-page-heading {
+        align-items: flex-start;
+    }
+
+    .farm-land-card {
+        padding: 13px 12px 0;
+    }
+
+    .farm-history-wrap {
+        margin: 0 -12px;
+    }
+
+    .farm-land-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .farm-land-info-item {
+        min-height: 72px;
+    }
+
+    .farm-land-document {
+        grid-column: auto;
+    }
+
+    .farm-history-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .farm-history-link {
+        align-self: flex-start;
+    }
+
+    .farm-modal-header {
+        padding: 15px;
+    }
+
+    .farm-form-modal .modal-body {
+        padding: 15px;
+    }
+
+    .farm-modal-footer {
+        padding: 12px 15px;
+    }
+
+    .farm-viewer-prev {
+        left: 8px;
+    }
+
+    .farm-viewer-next {
+        right: 8px;
+    }
+
+    .farm-viewer-close {
+        top: 10px;
+        right: 12px;
+    }
+
+    .farm-viewer-arrow {
+        width: 36px;
+        height: 36px;
+    }
+
+    .farm-viewer-content img {
+        max-width: 94vw;
+        max-height: 78dvh;
+    }
+}
+
+@media (max-width: 575px) {
+    .farm-form-modal .farm-area-section-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 470px) {
+    .farm-land-card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .farm-land-heading-actions {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .farm-land-document {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .farm-view-deed {
+        max-width: none;
+    }
+
+    .farm-history-toggle {
+        align-items: flex-start;
+    }
+}

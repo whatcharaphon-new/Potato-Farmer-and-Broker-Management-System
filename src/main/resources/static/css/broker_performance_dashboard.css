@@ -1,0 +1,1607 @@
+/* =========================================================
+   ROOT
+========================================================= */
+
+:root {
+
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #ecfdf5;
+
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+
+    --cyan: #0284c7;
+    --cyan-soft: #f0f9ff;
+
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+
+    --dark: #0f172a;
+    --text: #334155;
+    --muted: #64748b;
+
+    --border: #e2e8f0;
+
+    --body: #faf7ed;
+    --white: #ffffff;
+
+    --shadow:
+        0 7px 22px rgba(15, 23, 42, .05);
+}
+
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+
+    margin: 0;
+
+    font-family:
+        "Noto Sans Thai",
+        sans-serif;
+
+    background:
+        var(--body);
+
+    color:
+        var(--text);
+}
+
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+
+.top-navbar {
+
+    min-height: 62px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #172554,
+            #1e3a8a
+        );
+
+    box-shadow:
+        0 4px 18px
+        rgba(15, 23, 42, .15);
+}
+
+
+.nav-logo-icon {
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background:
+        rgba(255,255,255,.14);
+
+    color: #ffffff;
+}
+
+
+.top-navbar .nav-link {
+
+    padding:
+        8px 11px !important;
+
+    border-radius: 8px;
+
+    color:
+        rgba(255,255,255,.82) !important;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+.top-navbar .nav-link:hover,
+.top-navbar .nav-link.active {
+
+    background:
+        rgba(255,255,255,.13);
+
+    color:
+        #ffffff !important;
+}
+
+
+.nav-logout {
+
+    color:
+        #fecaca !important;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.dashboard-container {
+
+    width:
+        min(1450px, calc(100% - 40px));
+
+    margin:
+        26px auto 70px;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.dashboard-header {
+
+    margin-bottom: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+
+.page-kicker,
+.card-kicker {
+
+    display: block;
+
+    margin-bottom: 4px;
+
+    color:
+        var(--primary);
+
+    font-size: 10px;
+    font-weight: 900;
+
+    letter-spacing: .08em;
+}
+
+
+.dashboard-header h1 {
+
+    margin: 0;
+
+    color:
+        var(--dark);
+
+    font-size: 29px;
+    font-weight: 950;
+}
+
+
+.dashboard-header p {
+
+    margin:
+        5px 0 0;
+
+    color:
+        var(--muted);
+
+    font-size: 12px;
+}
+
+
+.btn-cycle-list {
+
+    padding:
+        10px 15px;
+
+    display:
+        inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    border:
+        1px solid #bfdbfe;
+
+    border-radius: 10px;
+
+    background:
+        var(--white);
+
+    color:
+        var(--primary);
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 850;
+
+    box-shadow:
+        var(--shadow);
+
+    transition:
+        .2s;
+}
+
+
+.btn-cycle-list:hover {
+
+    background:
+        var(--primary);
+
+    color:
+        #ffffff;
+
+    transform:
+        translateY(-1px);
+}
+
+
+/* =========================================================
+   GLOBAL KPI
+========================================================= */
+
+.dashboard-kpi-grid {
+
+    margin-bottom: 22px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(6, 1fr);
+
+    gap: 12px;
+}
+
+
+.dashboard-kpi-card {
+
+    min-height: 105px;
+
+    padding:
+        17px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius: 17px;
+
+    background:
+        var(--white);
+
+    box-shadow:
+        var(--shadow);
+}
+
+
+.dashboard-kpi-card.featured {
+
+    background:
+        linear-gradient(
+            135deg,
+            #0f172a,
+            #172554
+        );
+
+    border-color:
+        transparent;
+}
+
+
+.dashboard-kpi-icon {
+
+    width: 43px;
+    height: 43px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 17px;
+}
+
+
+.dashboard-kpi-icon.blue {
+
+    background:
+        #dbeafe;
+
+    color:
+        var(--primary);
+}
+
+
+.dashboard-kpi-icon.purple {
+
+    background:
+        var(--purple-soft);
+
+    color:
+        var(--purple);
+}
+
+
+.dashboard-kpi-icon.cyan {
+
+    background:
+        var(--cyan-soft);
+
+    color:
+        var(--cyan);
+}
+
+
+.dashboard-kpi-icon.green {
+
+    background:
+        var(--green-soft);
+
+    color:
+        var(--green);
+}
+
+
+.dashboard-kpi-icon.orange {
+
+    background:
+        var(--orange-soft);
+
+    color:
+        var(--orange);
+}
+
+
+.dashboard-kpi-icon.emerald {
+
+    background:
+        rgba(34,197,94,.15);
+
+    color:
+        #86efac;
+}
+
+
+.dashboard-kpi-card span {
+
+    display: block;
+
+    color:
+        var(--muted);
+
+    font-size: 9px;
+    font-weight: 750;
+}
+
+
+.dashboard-kpi-card h3 {
+
+    margin:
+        3px 0 0;
+
+    color:
+        var(--dark);
+
+    font-size: 17px;
+    font-weight: 950;
+
+    white-space: nowrap;
+}
+
+
+.dashboard-kpi-card h3 small {
+
+    color:
+        var(--muted);
+
+    font-size: 9px;
+}
+
+
+.dashboard-kpi-card.featured span {
+
+    color:
+        #94a3b8;
+}
+
+
+.dashboard-kpi-card.featured h3 {
+
+    color:
+        #86efac;
+}
+
+
+.kpi-revenue {
+    color:
+        var(--green-dark) !important;
+}
+
+
+.kpi-cost {
+    color:
+        var(--orange) !important;
+}
+
+
+/* =========================================================
+   COMMON CARD
+========================================================= */
+
+.dashboard-card {
+
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        18px;
+
+    background:
+        var(--white);
+
+    box-shadow:
+        var(--shadow);
+}
+
+
+/* =========================================================
+   CHART
+========================================================= */
+
+.chart-card {
+
+    margin-bottom:
+        26px;
+
+    padding:
+        21px;
+}
+
+
+.card-title-row {
+
+    margin-bottom:
+        15px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+
+.card-title-row h2,
+.section-heading h2 {
+
+    margin: 0;
+
+    color:
+        var(--dark);
+
+    font-size: 17px;
+    font-weight: 900;
+}
+
+
+.card-title-row p {
+
+    margin:
+        4px 0 0;
+
+    color:
+        var(--muted);
+
+    font-size: 10px;
+}
+
+
+.chart-container {
+
+    position: relative;
+
+    height:
+        330px;
+}
+
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.cycle-section {
+
+    margin-top:
+        10px;
+}
+
+
+.section-heading {
+
+    margin-bottom:
+        13px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+
+.total-record-badge {
+
+    padding:
+        6px 11px;
+
+    border-radius:
+        999px;
+
+    background:
+        #dbeafe;
+
+    color:
+        var(--primary);
+
+    font-size:
+        10px;
+
+    font-weight:
+        850;
+}
+
+
+/* =========================================================
+   CYCLE GRID
+========================================================= */
+
+.cycle-performance-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap:
+        16px;
+}
+
+
+/* =========================================================
+   CYCLE CARD
+========================================================= */
+
+.cycle-performance-card {
+
+    overflow: hidden;
+
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        18px;
+
+    background:
+        var(--white);
+
+    box-shadow:
+        var(--shadow);
+
+    transition:
+        .2s;
+}
+
+
+.cycle-performance-card:hover {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 12px 30px
+        rgba(15, 23, 42, .08);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.cycle-card-header {
+
+    padding:
+        17px 18px;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap:
+        13px;
+
+    border-bottom:
+        1px solid var(--border);
+}
+
+
+.cycle-title-row {
+
+    display: flex;
+    align-items: center;
+
+    gap:
+        8px;
+
+    flex-wrap:
+        wrap;
+}
+
+
+.cycle-title-row h3 {
+
+    margin: 0;
+
+    color:
+        var(--dark);
+
+    font-size:
+        16px;
+
+    font-weight:
+        900;
+}
+
+
+.cycle-card-header p {
+
+    margin:
+        5px 0 0;
+
+    color:
+        var(--muted);
+
+    font-size:
+        9px;
+}
+
+
+.cycle-card-header p i {
+
+    color:
+        var(--green);
+}
+
+
+.cycle-card-header p span {
+
+    margin:
+        0 4px;
+}
+
+
+/* =========================================================
+   CYCLE STATUS
+========================================================= */
+
+.cycle-status,
+.financial-status {
+
+    padding:
+        5px 9px;
+
+    border-radius:
+        999px;
+
+    font-size:
+        8px;
+
+    font-weight:
+        850;
+
+    white-space:
+        nowrap;
+}
+
+
+.cycle-status.open {
+
+    background:
+        #dbeafe;
+
+    color:
+        #1d4ed8;
+}
+
+
+.cycle-status.progress {
+
+    background:
+        #dcfce7;
+
+    color:
+        #15803d;
+}
+
+
+.cycle-status.close {
+
+    background:
+        #f1f5f9;
+
+    color:
+        #475569;
+}
+
+
+.cycle-status.default {
+
+    background:
+        #f1f5f9;
+
+    color:
+        #64748b;
+}
+
+
+.financial-status {
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    gap:
+        5px;
+}
+
+
+.financial-status.profit {
+
+    background:
+        #dcfce7;
+
+    color:
+        #15803d;
+}
+
+
+.financial-status.loss {
+
+    background:
+        #fee2e2;
+
+    color:
+        #dc2626;
+}
+
+
+.financial-status.even {
+
+    background:
+        #f1f5f9;
+
+    color:
+        #475569;
+}
+
+
+.financial-status.no-data {
+
+    background:
+        #f1f5f9;
+
+    color:
+        #94a3b8;
+}
+
+
+/* =========================================================
+   COVERAGE
+========================================================= */
+
+.coverage-section {
+
+    padding:
+        14px 18px;
+
+    background:
+        #f8fafc;
+
+    border-bottom:
+        1px solid var(--border);
+}
+
+
+.coverage-top {
+
+    margin-bottom:
+        7px;
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        flex-end;
+}
+
+
+.coverage-top span {
+
+    display: block;
+
+    color:
+        var(--muted);
+
+    font-size:
+        8px;
+}
+
+
+.coverage-top strong {
+
+    display: block;
+
+    margin-top:
+        1px;
+
+    color:
+        var(--dark);
+
+    font-size:
+        11px;
+
+    font-weight:
+        850;
+}
+
+
+.coverage-top b {
+
+    color:
+        var(--primary);
+
+    font-size:
+        11px;
+}
+
+
+.coverage-track {
+
+    height:
+        6px;
+
+    overflow:
+        hidden;
+
+    border-radius:
+        999px;
+
+    background:
+        #e2e8f0;
+}
+
+
+.coverage-fill {
+
+    height:
+        100%;
+
+    border-radius:
+        inherit;
+
+    background:
+        linear-gradient(
+            90deg,
+            #2563eb,
+            #60a5fa
+        );
+}
+
+
+.partial-data-note {
+
+    margin-top:
+        7px;
+
+    color:
+        #b45309;
+
+    font-size:
+        8px;
+}
+
+
+/* =========================================================
+   QUANTITY
+========================================================= */
+
+.quantity-summary {
+
+    padding:
+        15px 18px;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap:
+        9px;
+}
+
+
+.quantity-summary > div {
+
+    padding:
+        11px;
+
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        11px;
+
+    background:
+        #f8fafc;
+}
+
+
+.quantity-summary span {
+
+    display:
+        block;
+
+    color:
+        var(--muted);
+
+    font-size:
+        8px;
+}
+
+
+.quantity-summary strong {
+
+    display:
+        block;
+
+    margin-top:
+        3px;
+
+    color:
+        var(--dark);
+
+    font-size:
+        13px;
+
+    font-weight:
+        900;
+}
+
+
+.quantity-summary small {
+
+    font-size:
+        8px;
+
+    color:
+        var(--muted);
+}
+
+
+.quantity-summary .waste strong {
+
+    color:
+        var(--orange);
+}
+
+
+.quantity-summary .net strong {
+
+    color:
+        var(--green-dark);
+}
+
+
+/* =========================================================
+   FINANCIAL SUMMARY
+========================================================= */
+
+.financial-summary {
+
+    margin:
+        0 18px 15px;
+
+    padding:
+        14px;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr auto 1fr auto 1.2fr;
+
+    align-items:
+        center;
+
+    gap:
+        9px;
+
+    border-radius:
+        14px;
+
+    background:
+        #0f172a;
+}
+
+
+.financial-box {
+
+    text-align:
+        center;
+}
+
+
+.financial-box span {
+
+    display:
+        block;
+
+    color:
+        #94a3b8;
+
+    font-size:
+        8px;
+}
+
+
+.financial-box strong {
+
+    display:
+        block;
+
+    margin-top:
+        3px;
+
+    font-size:
+        13px;
+
+    font-weight:
+        900;
+}
+
+
+.financial-box.revenue strong {
+
+    color:
+        #93c5fd;
+}
+
+
+.financial-box.cost strong {
+
+    color:
+        #fdba74;
+}
+
+
+.financial-box.income {
+
+    padding:
+        8px;
+
+    border-radius:
+        10px;
+
+    background:
+        rgba(34,197,94,.14);
+}
+
+
+.financial-box.income strong {
+
+    color:
+        #86efac;
+
+    font-size:
+        15px;
+}
+
+
+.financial-minus,
+.financial-equal {
+
+    color:
+        #64748b;
+
+    font-size:
+        9px;
+}
+
+
+/* =========================================================
+   EXTRA STATS
+========================================================= */
+
+.cycle-extra-stats {
+
+    margin:
+        0 18px 15px;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    border:
+        1px solid var(--border);
+
+    border-radius:
+        11px;
+
+    overflow:
+        hidden;
+}
+
+
+.cycle-extra-stats > div {
+
+    padding:
+        10px 12px;
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+    gap:
+        10px;
+}
+
+
+.cycle-extra-stats > div + div {
+
+    border-left:
+        1px solid var(--border);
+}
+
+
+.cycle-extra-stats span {
+
+    color:
+        var(--muted);
+
+    font-size:
+        8px;
+}
+
+
+.cycle-extra-stats b {
+
+    color:
+        var(--dark);
+
+    font-size:
+        10px;
+}
+
+
+/* =========================================================
+   NO DATA
+========================================================= */
+
+.no-performance {
+
+    margin:
+        15px 18px;
+
+    min-height:
+        105px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    gap:
+        12px;
+
+    border:
+        1px dashed #cbd5e1;
+
+    border-radius:
+        13px;
+
+    background:
+        #f8fafc;
+}
+
+
+.no-performance-icon {
+
+    width:
+        40px;
+
+    height:
+        40px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        11px;
+
+    background:
+        #e2e8f0;
+
+    color:
+        #64748b;
+}
+
+
+.no-performance strong,
+.no-performance span {
+
+    display:
+        block;
+}
+
+
+.no-performance strong {
+
+    color:
+        var(--dark);
+
+    font-size:
+        11px;
+}
+
+
+.no-performance span {
+
+    margin-top:
+        2px;
+
+    color:
+        var(--muted);
+
+    font-size:
+        8px;
+}
+
+
+/* =========================================================
+   CARD FOOTER
+========================================================= */
+
+.cycle-card-footer {
+
+    padding:
+        12px 18px;
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    align-items:
+        center;
+
+    gap:
+        10px;
+
+    border-top:
+        1px solid var(--border);
+
+    background:
+        #fafafa;
+}
+
+
+.cycle-date {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        6px;
+
+    color:
+        var(--muted);
+
+    font-size:
+        8px;
+}
+
+
+.btn-view-cycle {
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    gap:
+        5px;
+
+    color:
+        var(--primary);
+
+    text-decoration:
+        none;
+
+    font-size:
+        9px;
+
+    font-weight:
+        850;
+}
+
+
+.btn-view-cycle:hover {
+
+    color:
+        var(--primary-dark);
+}
+
+
+/* =========================================================
+   EMPTY DASHBOARD
+========================================================= */
+
+.empty-dashboard {
+
+    min-height:
+        280px;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    justify-content:
+        center;
+
+    align-items:
+        center;
+
+    text-align:
+        center;
+}
+
+
+.empty-dashboard-icon {
+
+    width:
+        65px;
+
+    height:
+        65px;
+
+    margin-bottom:
+        12px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        18px;
+
+    background:
+        var(--primary-soft);
+
+    color:
+        var(--primary);
+
+    font-size:
+        25px;
+}
+
+
+.empty-dashboard h3 {
+
+    margin: 0;
+
+    color:
+        var(--dark);
+
+    font-size:
+        16px;
+
+    font-weight:
+        900;
+}
+
+
+.empty-dashboard p {
+
+    margin:
+        5px 0 0;
+
+    color:
+        var(--muted);
+
+    font-size:
+        10px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .dashboard-kpi-grid {
+
+        grid-template-columns:
+            repeat(3, 1fr);
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .cycle-performance-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .dashboard-header {
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .dashboard-container {
+
+        width:
+            min(100% - 20px, 1450px);
+
+        margin-top:
+            15px;
+    }
+
+
+    .dashboard-kpi-grid {
+
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+
+    .quantity-summary {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .financial-summary {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .financial-minus,
+    .financial-equal {
+
+        text-align:
+            center;
+
+        transform:
+            rotate(90deg);
+    }
+
+
+    .cycle-card-header,
+    .cycle-card-footer {
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+    }
+
+
+    .chart-container {
+
+        height:
+            270px;
+    }
+
+}
+
+
+@media (max-width: 450px) {
+
+    .dashboard-kpi-grid {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .cycle-extra-stats {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .cycle-extra-stats > div + div {
+
+        border-left:
+            none;
+
+        border-top:
+            1px solid var(--border);
+    }
+
+}

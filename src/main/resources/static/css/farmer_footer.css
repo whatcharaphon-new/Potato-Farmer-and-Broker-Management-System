@@ -1,0 +1,139 @@
+/* =========================================================
+   FARMER FOOTER (แบบปลอดภัย ไม่กระทบหน้าอื่น)
+========================================================= */
+
+.farmer-footer {
+    width: 100%;
+    margin-top: auto; /* ดันตัวเองลงล่างสุดถ้าหน้าเว็บใช้ Flexbox */
+    
+    padding: 20px 30px 14px;
+
+    background: #09131f;
+    color: #ffffff;
+
+    font-family: "Noto Sans Thai", sans-serif;
+
+    border-top: 1px solid #1e293b;
+    flex-shrink: 0;
+}
+
+/* หากหน้าไหนต้องการให้ดัน Footer ลงล่างสุดโดยใช้ Flexbox 
+   แนะนำให้เพิ่มคลาส .farmer-page ที่ <body> ของหน้านั้นๆ (แก้แค่บรรทัดเดียว ไม่กระทบ UI ข้างใน) */
+body.farmer-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+body.farmer-page .page,
+body.farmer-page .farmer-page-content {
+    flex: 1 0 auto;
+}
+
+/* =========================================================
+   CONTENT, BRAND, LINKS, BOTTOM (ดีไซน์ย่อส่วนกะทัดรัด)
+========================================================= */
+
+.farmer-footer-content {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    flex-wrap: wrap;
+}
+
+.farmer-footer-brand {
+    max-width: 420px;
+}
+
+.farmer-footer-brand h3 {
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.farmer-footer-brand h3 i {
+    color: #22c55e;
+    font-size: 14px;
+}
+
+.farmer-footer-brand p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.farmer-footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.farmer-footer-links a {
+    min-height: 30px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 7px;
+    color: #cbd5e1;
+    background: transparent;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.farmer-footer-links a i {
+    color: #86efac;
+    font-size: 10px;
+}
+
+.farmer-footer-links a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.farmer-footer-links a:hover i {
+    color: #22c55e;
+}
+
+.farmer-footer-bottom {
+    width: min(1180px, 100%);
+    margin: 14px auto 0;
+    padding-top: 10px;
+    border-top: 1px solid #1e293b;
+    color: #64748b;
+    text-align: center;
+    font-size: 9px;
+}
+
+@media (max-width: 800px) {
+    .farmer-footer {
+        padding: 16px 20px 12px;
+    }
+
+    .farmer-footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .farmer-footer-links {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}

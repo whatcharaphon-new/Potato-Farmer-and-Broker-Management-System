@@ -1,0 +1,691 @@
+/* ==============================================================
+   BROKER CYCLE PERFORMANCE · REFINED UI V1
+   โหลดไฟล์นี้หลัง broker_cycle_detail.css เดิม
+   จำกัดผลกระทบไว้เฉพาะแท็บ #performance-pane เท่านั้น
+   =============================================================== */
+
+#performance-pane {
+    --fin-green: #15803d;
+    --fin-green-strong: #166534;
+    --fin-green-soft: #f0fdf4;
+    --fin-green-line: #bbf7d0;
+    --fin-orange: #c2410c;
+    --fin-blue: #2563eb;
+    --fin-ink: #12233a;
+    --fin-text: #334155;
+    --fin-muted: #63758a;
+    --fin-border: #e4e9e3;
+    --fin-paper: #ffffff;
+    --fin-soft: #f8faf9;
+    color: var(--fin-text);
+    font-family: "Noto Sans Thai", sans-serif;
+    padding-bottom: 25px;
+}
+
+#performance-pane *,
+#performance-pane *::before,
+#performance-pane *::after { box-sizing: border-box; }
+
+/* ทุกแผงมีลำดับชั้นความสำคัญเท่ากัน */
+#performance-pane > .fin-panel,
+#performance-pane > .perf-allocation-card,
+#performance-pane > .perf-sale-card {
+    margin: 0 0 16px;
+    padding: 23px 25px;
+    border: 1px solid #e1e6dd;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 5px 19px rgba(15, 23, 42, .045);
+}
+
+#performance-pane .fin-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #edf1ed;
+}
+
+#performance-pane .fin-heading-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+#performance-pane .fin-heading-icon {
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #e7f8ed;
+    color: var(--fin-green);
+    font-size: 18px;
+}
+
+#performance-pane .fin-heading-icon.sky {
+    background: #eaf3ff;
+    color: #2563eb;
+}
+
+#performance-pane .fin-heading-icon.orange {
+    background: #fff0e2;
+    color: #ea580c;
+}
+
+#performance-pane .fin-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--fin-green);
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: .08em;
+}
+
+#performance-pane .fin-heading h2 {
+    margin: 0;
+    color: var(--fin-ink);
+    font-size: 20px;
+    line-height: 1.4;
+    font-weight: 900;
+}
+
+#performance-pane .fin-heading p {
+    margin: 3px 0 0;
+    color: var(--fin-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#performance-pane .fin-status,
+#performance-pane .fin-source-tag {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    background: #f8fafc;
+}
+
+#performance-pane .fin-status.done,
+#performance-pane .fin-status.ready {
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+#performance-pane .fin-status.pending {
+    color: #9a5804;
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+/* ==============================================================
+   1. ภาพรวมสามตัวเลขหลัก และ progress แบบเตี้ย
+   =============================================================== */
+
+#performance-pane .fin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#performance-pane .fin-kpi-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid #e3eae5;
+    border-radius: 12px;
+    background: #fafcfb;
+}
+
+#performance-pane .fin-kpi-icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 8px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #e6f6ee;
+    color: #15803d;
+    font-size: 15px;
+}
+
+#performance-pane .fin-kpi-icon.crop {
+    color: #2563eb;
+    background: #eaf2ff;
+}
+
+#performance-pane .fin-kpi-icon.expense {
+    color: #c2410c;
+    background: #fff0e4;
+}
+
+#performance-pane .fin-kpi-card > span {
+    color: #526779;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+#performance-pane .fin-kpi-card > strong {
+    margin-top: 2px;
+    color: var(--fin-ink);
+    font-size: clamp(19px, 2.2vw, 24px);
+    font-weight: 900;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+#performance-pane .fin-kpi-card > strong small {
+    font-size: 12px;
+    font-weight: 700;
+    color: #627489;
+}
+
+#performance-pane .fin-kpi-card > p {
+    margin: 1px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+#performance-pane .fin-coverage {
+    margin-top: 13px;
+    padding: 12px 14px;
+    background: #f8fbf9;
+    border: 1px solid #e3ece5;
+    border-radius: 11px;
+}
+
+#performance-pane .fin-coverage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+#performance-pane .fin-coverage-top i { color: var(--fin-green); margin-right: 5px; }
+#performance-pane .fin-coverage-top strong { color: var(--fin-green-strong); font-size: 13px; }
+
+#performance-pane .fin-coverage-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e6eae8;
+}
+
+#performance-pane .fin-coverage-track > div {
+    height: 100%;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #15803d, #22c55e);
+}
+
+#performance-pane .fin-coverage-note {
+    margin: 7px 0 0;
+    color: #697e6f;
+    font-size: 12px;
+}
+
+/* ==============================================================
+   2. การรับซื้อ - ลดจากตารางห้าคอลัมน์เป็นการ์ดสามช่อง
+   =============================================================== */
+
+#performance-pane .fin-purchase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+}
+
+#performance-pane .fin-detail-metric {
+    min-width: 0;
+    padding: 14px 15px;
+    border: 1px solid var(--fin-border);
+    border-radius: 11px;
+    background: #fafcfb;
+}
+
+#performance-pane .fin-detail-metric.is-accent {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+#performance-pane .fin-detail-metric > span {
+    display: block;
+    color: #576a7a;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+#performance-pane .fin-detail-metric > strong {
+    display: block;
+    margin-top: 4px;
+    color: #142a3c;
+    font-size: clamp(17px, 2vw, 21px);
+    font-weight: 900;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+#performance-pane .fin-detail-metric.is-accent strong { color: #15803d; }
+
+#performance-pane .fin-help-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 12px 0 0;
+    color: #607289;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#performance-pane .fin-help-line i {
+    flex: 0 0 auto;
+    margin-top: 4px;
+    color: #0ea5e9;
+}
+
+/* ==============================================================
+   3. ประมาณการ มีอินพุตหนึ่งกล่อง + ผลลัพธ์สำคัญสองช่อง
+   =============================================================== */
+
+#performance-pane .fin-estimate-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+#performance-pane .fin-price-field,
+#performance-pane .fin-estimate-context {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 12px 15px;
+    border: 1px solid #e3e9e4;
+    border-radius: 11px;
+    background: #fcfdfc;
+}
+
+#performance-pane .fin-price-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #243b51;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+#performance-pane .fin-price-field label small {
+    color: #61758b;
+    font-size: 12px;
+}
+
+#performance-pane .fin-price-input-wrap {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    max-width: 320px;
+    overflow: hidden;
+    border: 1px solid #bbd7c2;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+#performance-pane .fin-price-input-wrap > span {
+    display: grid;
+    place-items: center;
+    padding: 0 12px;
+    color: #166534;
+    font-weight: 850;
+    background: #f0fdf4;
+    font-size: 14px;
+}
+
+#performance-pane .fin-price-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    border: 0;
+    outline: none;
+    text-align: center;
+    font: 800 16px "Noto Sans Thai", sans-serif;
+    color: #142f23;
+    background: #fff;
+}
+
+#performance-pane .fin-price-input-wrap:focus-within {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, .10);
+}
+
+#performance-pane .fin-price-field > small,
+#performance-pane .fin-estimate-context > small {
+    color: #718096;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.55;
+}
+
+#performance-pane .fin-estimate-context > span {
+    font-size: 13px;
+    font-weight: 750;
+    color: #607389;
+}
+
+#performance-pane .fin-estimate-context > strong {
+    margin-top: 3px;
+    color: #15273c;
+    font-size: 20px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+#performance-pane .fin-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#performance-pane .fin-result-card {
+    padding: 17px 18px;
+    border: 1px solid #dbe7f4;
+    border-radius: 11px;
+    background: #f1f7fe;
+}
+
+#performance-pane .fin-result-card.profit {
+    border-color: #bceccd;
+    background: #effcf3;
+}
+
+#performance-pane .fin-result-card > span {
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #53677a;
+}
+
+#performance-pane .fin-result-card > strong {
+    display: block;
+    margin-top: 4px;
+    color: #1d4ed8;
+    font-size: clamp(19px, 2.3vw, 26px);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+#performance-pane .fin-result-card.profit > strong { color: #15803d; }
+#performance-pane .fin-result-card.profit > strong.negative { color: #dc2626; }
+
+#performance-pane .fin-sale-parameters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 13px;
+}
+
+#performance-pane .fin-sale-parameters > span {
+    padding: 9px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    font-size: 13px;
+    background: #f8fafc;
+    color: #475569;
+}
+
+#performance-pane .fin-sale-parameters i { margin-right: 5px; color: #15803d; }
+#performance-pane .fin-sale-parameters strong { font-weight: 850; color: #182d41; }
+
+/* ==============================================================
+   4. รายละเอียดต้นทุน: สรุปสามรายการก่อนเปิดตาราง
+   =============================================================== */
+
+#performance-pane .perf-allocation-card > .card-header,
+#performance-pane .perf-sale-card > .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 0 0 15px;
+    border-bottom: 1px solid #edf1ed;
+    background: transparent;
+}
+
+#performance-pane .perf-allocation-card .card-header h3,
+#performance-pane .perf-sale-card .card-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--fin-ink);
+}
+
+#performance-pane .perf-allocation-card .card-header span,
+#performance-pane .perf-sale-card .card-header span {
+    display: block;
+    margin-top: 2px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+#performance-pane .perf-allocation-card .card-icon,
+#performance-pane .perf-sale-card .card-icon {
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+#performance-pane .fin-cost-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+#performance-pane .fin-cost-item {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid #e2e8e3;
+    border-radius: 11px;
+    background: #fcfdfc;
+}
+
+#performance-pane .fin-cost-item > span {
+    display: block;
+    color: #596f7e;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+#performance-pane .fin-cost-item i { color: #15803d; margin-right: 4px; }
+#performance-pane .fin-cost-item:nth-child(2) i { color: #2563eb; }
+#performance-pane .fin-cost-item:nth-child(3) i { color: #ea580c; }
+
+#performance-pane .fin-cost-item strong {
+    display: block;
+    margin-top: 4px;
+    color: #172b3f;
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+#performance-pane .fin-cost-tabs-title {
+    color: #21364b;
+    font-size: 14px;
+    font-weight: 850;
+    margin-bottom: 8px;
+}
+
+/* วาง Tab รายการไว้ใต้แผงเดียวกัน ไม่ให้ดูเป็น section ใหญ่ซ้ำอีก */
+#performance-pane .perf-allocation-card > .cycle-tab-container {
+    margin: 0 0 11px !important;
+    padding: 5px;
+    border: 1px solid #e5e9e6;
+    border-radius: 10px;
+    background: #f8faf9;
+    box-shadow: none;
+}
+
+#performance-pane #inputCostTab {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    margin: 0;
+    border: 0;
+    width: 100%;
+}
+
+#performance-pane #inputCostTab .nav-item { width: 100%; min-width: 0; }
+
+#performance-pane #inputCostTab .nav-link {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 8px;
+    color: #45556b;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: normal;
+    line-height: 1.5;
+}
+
+#performance-pane #inputCostTab .nav-link.active {
+    color: #fff;
+    background: linear-gradient(120deg, #15803d, #22c55e);
+    box-shadow: 0 3px 10px rgba(22,163,74,.16);
+}
+
+#performance-pane .alloc-table-container {
+    overflow-x: auto;
+    border: 1px solid #e2e8e3;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+#performance-pane .alloc-custom-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+#performance-pane .alloc-custom-table thead th {
+    padding: 12px;
+    background: #f7f9f8;
+    color: #526477;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+#performance-pane .alloc-custom-table tbody td {
+    padding: 11px 12px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+#performance-pane .alloc-custom-table tfoot td {
+    padding: 13px 12px;
+    background: #fffbef;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+#performance-pane .alloc-custom-table .item-main-name { color: #16283d; font-size: 14px; }
+#performance-pane .alloc-custom-table .alloc-subtotal-text { color: #b45309; font-size: 14px; }
+
+/* ==============================================================
+   5. ขายผลผลิต - คงการแสดงผลและ modal เดิม
+   =============================================================== */
+
+#performance-pane .perf-sale-card .sale-ready-panel,
+#performance-pane .perf-sale-card .sale-lock-panel {
+    padding: 16px;
+    border-radius: 11px;
+    font-size: 14px;
+}
+
+#performance-pane .perf-sale-card .btn-open-sale {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+#performance-pane .perf-sale-card .alloc-custom-table th,
+#performance-pane .perf-sale-card .alloc-custom-table td { font-size: 13px; }
+
+/* ==============================================================
+   Responsive
+   =============================================================== */
+
+@media (max-width: 960px) {
+    #performance-pane > .fin-panel,
+    #performance-pane > .perf-allocation-card,
+    #performance-pane > .perf-sale-card { padding: 19px; }
+    #performance-pane .fin-kpi-grid,
+    #performance-pane .fin-purchase-grid,
+    #performance-pane .fin-cost-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #performance-pane .fin-kpi-card:last-child { grid-column: 1 / -1; }
+    #performance-pane .fin-detail-metric:last-child { grid-column: 1 / -1; }
+    #performance-pane .fin-cost-item:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+    #performance-pane > .fin-panel,
+    #performance-pane > .perf-allocation-card,
+    #performance-pane > .perf-sale-card {
+        margin-bottom: 13px;
+        padding: 16px;
+        border-radius: 14px;
+    }
+    #performance-pane .fin-heading { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+    #performance-pane .fin-heading h2,
+    #performance-pane .perf-allocation-card .card-header h3,
+    #performance-pane .perf-sale-card .card-header h3 { font-size: 18px; }
+    #performance-pane .fin-heading p { font-size: 13px; }
+    #performance-pane .fin-status { margin-left: 0; }
+    #performance-pane .fin-kpi-grid,
+    #performance-pane .fin-purchase-grid,
+    #performance-pane .fin-result-grid,
+    #performance-pane .fin-cost-breakdown,
+    #performance-pane .fin-estimate-controls { grid-template-columns: minmax(0, 1fr); }
+    #performance-pane .fin-kpi-card:last-child,
+    #performance-pane .fin-detail-metric:last-child,
+    #performance-pane .fin-cost-item:last-child { grid-column: auto; }
+    #performance-pane .fin-kpi-card { padding: 13px 14px; }
+    #performance-pane .fin-price-input-wrap { max-width: none; }
+    #performance-pane .fin-sale-parameters > span { width: 100%; }
+    #performance-pane #inputCostTab .nav-link { font-size: 12.5px; padding: 8px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #performance-pane *,
+    #performance-pane *::before,
+    #performance-pane *::after { transition: none !important; }
+}

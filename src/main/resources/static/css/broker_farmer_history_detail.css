@@ -1,0 +1,4961 @@
+/* =========================================================
+   BROKER APPROVED FARMER DETAIL
+   GREEN / CREAM THEME
+========================================================= */
+:root {
+    --primary-green: #16a34a;
+    --primary-green-dark: #15803d;
+    --primary-green-deep: #166534;
+    --primary-green-soft: #f0fdf4;
+    --primary-green-light: #dcfce7;
+    --primary-green-border: #bbf7d0;
+    --accent-blue: #0284c7;
+    --accent-blue-soft: #e0f2fe;
+    --accent-orange: #ea580c;
+    --accent-orange-soft: #ffedd5;
+    --accent-yellow: #ca8a04;
+    --accent-yellow-soft: #fef3c7;
+    --accent-purple: #7c3aed;
+    --accent-purple-soft: #ede9fe;
+    --danger: #dc2626;
+    --danger-dark: #b91c1c;
+    --danger-soft: #fee2e2;
+    --dark-slate: #0f172a;
+    --text-main: #334155;
+    --text-muted: #64748b;
+    --border-color: #e7e2d7;
+    --border-soft: #edf0eb;
+    --page-bg: #fbfaf5;
+    --card-bg: #ffffff;
+    --card-shadow: 0 5px 18px rgba(20, 60, 40, .05);
+}
+
+/* =========================================================
+   RESET
+========================================================= */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.broker-farmer-page {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--text-main);
+    font-family: "Noto Sans Thai", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+.page-container {
+    width: min(1180px, calc(100% - 36px));
+    margin: 30px auto 70px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.header-left {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.back-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--dark-slate);
+    text-decoration: none;
+    box-shadow: var(--card-shadow);
+    transition: .18s ease;
+}
+
+.back-btn:hover {
+    border-color: var(--primary-green-border);
+    background: var(--primary-green-soft);
+    color: var(--primary-green-dark);
+    transform: translateX(-2px);
+}
+
+.header-avatar {
+    width: 58px;
+    height: 58px;
+    flex: none;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: #ffffff;
+    font-size: 24px;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, .18);
+}
+
+.header-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.header-info {
+    min-width: 0;
+}
+
+.eyebrow {
+    display: block;
+    color: var(--primary-green);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .09em;
+}
+
+.header-info h1 {
+    margin: 2px 0;
+    color: var(--dark-slate);
+    font-size: 29px;
+    font-weight: 950;
+    line-height: 1.3;
+}
+
+.header-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 650;
+}
+
+.header-meta i {
+    color: var(--primary-green);
+}
+
+.meta-dot {
+    width: 4px;
+    height: 4px;
+    flex: none;
+    border-radius: 50%;
+    background: #cbd5e1;
+}
+
+.approved-badge {
+    flex: none;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--primary-green-border);
+    border-radius: 999px;
+    background: var(--primary-green-soft);
+    color: var(--primary-green-dark);
+    font-size: 13px;
+    font-weight: 850;
+}
+
+/* จัดกลุ่มปุ่มด้านขวาให้อยู่ชิดกันพอดี ไม่แยกห่างจากกัน */
+.header-action-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+    margin-left: auto;
+}
+
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+.summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: var(--card-shadow);
+}
+
+.summary-item {
+    min-height: 86px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-right: 1px solid var(--border-soft);
+}
+
+.summary-item:last-child {
+    border-right: none;
+}
+
+.summary-icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.summary-icon.green {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+.summary-icon.blue {
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+}
+
+.summary-icon.yellow {
+    background: var(--accent-yellow-soft);
+    color: var(--accent-yellow);
+}
+
+.summary-icon.orange {
+    background: var(--accent-orange-soft);
+    color: var(--accent-orange);
+}
+
+.summary-item span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.summary-item strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--dark-slate);
+    font-size: 21px;
+    font-weight: 950;
+}
+
+.summary-item small {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   MAIN TABS
+========================================================= */
+.detail-tabs {
+    margin-bottom: 20px;
+    padding: 7px;
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: var(--card-shadow);
+}
+
+.detail-tabs .nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.detail-tabs .nav-link {
+    min-height: 46px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #334155;
+    font-size: 13.5px;
+    font-weight: 850;
+    transition: .18s ease;
+}
+
+.detail-tabs .nav-link i {
+    margin-right: 6px;
+}
+
+.detail-tabs .nav-link:hover {
+    background: var(--primary-green-soft);
+    color: var(--primary-green-dark);
+}
+
+.detail-tabs .nav-link.active {
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(22, 163, 74, .18);
+}
+
+.tab-count {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #475569;
+    font-size: 10.5px;
+    font-weight: 850;
+}
+
+.nav-link.active .tab-count {
+    background: rgba(255, 255, 255, .20);
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   CONTENT CARD
+========================================================= */
+.content-card {
+    margin-bottom: 18px;
+    padding: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 17px;
+    background: #ffffff;
+    box-shadow: var(--card-shadow);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.section-heading-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+    font-size: 18px;
+}
+
+.section-heading-icon.green {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+.section-heading-icon.blue {
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+}
+
+.section-heading-icon.orange {
+    background: var(--accent-orange-soft);
+    color: var(--accent-orange);
+}
+
+.section-heading-icon.purple {
+    background: var(--accent-purple-soft);
+    color: var(--accent-purple);
+}
+
+.section-heading h2 {
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 20px;
+    font-weight: 950;
+}
+
+.section-heading p {
+    margin: 3px 0 0;
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.section-counter {
+    margin-left: auto;
+    padding: 6px 12px;
+    border: 1px solid var(--primary-green-border);
+    border-radius: 9px;
+    background: var(--primary-green-soft);
+    color: var(--primary-green-dark);
+    font-size: 19px;
+    font-weight: 950;
+}
+
+.section-counter small {
+    display: block;
+    margin-top: -2px;
+    font-size: 9.5px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   FARMER INFO
+========================================================= */
+.farmer-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.farmer-info-grid > div {
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.farmer-info-grid .full {
+    grid-column: 1 / -1;
+}
+
+.farmer-info-grid span,
+.land-info span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.farmer-info-grid strong,
+.land-info strong {
+    display: block;
+    margin-top: 3px;
+    color: var(--dark-slate);
+    font-size: 14.5px;
+    font-weight: 850;
+}
+
+
+/* =========================================================
+   SCHEDULE
+   เฉพาะหน้า OVERVIEW
+========================================================= */
+
+#overview-pane .farming-phase-card {
+    margin-bottom: 18px;
+}
+
+
+/* =========================================================
+   SCHEDULE HEADER
+========================================================= */
+
+#overview-pane .farming-phase-card .section-heading-large {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#overview-pane .farming-phase-card .section-heading-large > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+#overview-pane .farming-phase-card .section-heading-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+    font-size: 18px;
+}
+
+#overview-pane .farming-phase-card .section-eyebrow {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--primary-green);
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+#overview-pane .farming-phase-card .section-heading-large h2 {
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 20px;
+    font-weight: 950;
+    line-height: 1.35;
+}
+
+#overview-pane .farming-phase-card .section-heading-large p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   PHASE GRID
+========================================================= */
+
+#overview-pane .farming-phase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+
+/* =========================================================
+   PHASE CARD
+========================================================= */
+
+#overview-pane .phase-card {
+    position: relative;
+    min-width: 0;
+    min-height: 225px;
+    padding: 18px;
+    overflow: hidden;
+    border: 1px solid #dbe4ee;
+    border-radius: 14px;
+    background: #ffffff;
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+#overview-pane .phase-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(15, 23, 42, .06);
+}
+
+
+/* =========================================================
+   CURRENT PHASE
+========================================================= */
+
+#overview-pane .phase-card.preparation.current {
+    border-color: #fbbf24;
+    background: linear-gradient(
+        145deg,
+        #fffbeb 0%,
+        #ffffff 100%
+    );
+}
+
+#overview-pane .phase-card.growing.current {
+    border-color: #4ade80;
+    background: linear-gradient(
+        145deg,
+        #f0fdf4 0%,
+        #ffffff 100%
+    );
+}
+
+#overview-pane .phase-card.harvest.current {
+    border-color: #fb923c;
+    background: linear-gradient(
+        145deg,
+        #fff7ed 0%,
+        #ffffff 100%
+    );
+}
+
+
+/* =========================================================
+   PHASE NUMBER
+========================================================= */
+
+#overview-pane .phase-number {
+    position: absolute;
+    top: 9px;
+    right: 13px;
+    color: #e2e8f0;
+    font-size: 31px;
+    font-weight: 950;
+    line-height: 1;
+    user-select: none;
+}
+
+#overview-pane .phase-card.preparation.current .phase-number {
+    color: #fde68a;
+}
+
+#overview-pane .phase-card.growing.current .phase-number {
+    color: #bbf7d0;
+}
+
+#overview-pane .phase-card.harvest.current .phase-number {
+    color: #fed7aa;
+}
+
+
+/* =========================================================
+   PHASE ICON
+========================================================= */
+
+#overview-pane .phase-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+#overview-pane .preparation .phase-icon {
+    background: #fef3c7;
+    color: #ca8a04;
+}
+
+#overview-pane .growing .phase-icon {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+#overview-pane .harvest .phase-icon {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+
+/* =========================================================
+   PHASE TEXT
+========================================================= */
+
+#overview-pane .phase-label {
+    display: block;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 750;
+}
+
+#overview-pane .phase-content h3 {
+    margin: 2px 0 11px;
+    padding-right: 25px;
+    color: var(--dark-slate);
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+
+/* =========================================================
+   PHASE DATE
+========================================================= */
+
+#overview-pane .phase-date {
+    min-height: 40px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    border: 1px solid #dbe4ee;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+#overview-pane .phase-date i {
+    margin-right: 1px;
+    color: var(--primary-green);
+    font-size: 11px;
+}
+
+#overview-pane .phase-date strong {
+    color: var(--dark-slate);
+    font-size: 11.5px;
+    font-weight: 850;
+}
+
+#overview-pane .phase-date span {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   PHASE DESCRIPTION
+========================================================= */
+
+#overview-pane .phase-content p {
+    margin: 9px 0 24px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+
+/* =========================================================
+   CURRENT BADGE
+========================================================= */
+
+#overview-pane .phase-current-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 11px;
+    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    background: var(--primary-green);
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 850;
+}
+
+#overview-pane .phase-current-badge i {
+    font-size: 5px;
+}
+
+
+/* =========================================================
+   LAND
+   เฉพาะหน้า OVERVIEW
+========================================================= */
+
+#overview-pane .overview-land-card {
+    margin-bottom: 18px;
+}
+
+
+/* =========================================================
+   LAND HEADER
+========================================================= */
+
+#overview-pane .overview-land-card .section-heading-large {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#overview-pane .overview-land-card .section-heading-large > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+#overview-pane .overview-land-card .section-heading-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+    font-size: 18px;
+}
+
+#overview-pane .overview-land-card .section-eyebrow {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--primary-green);
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+#overview-pane .overview-land-card .section-heading-large h2 {
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 20px;
+    font-weight: 950;
+    line-height: 1.35;
+}
+
+#overview-pane .overview-land-card .section-heading-large p {
+    margin: 2px 0 0;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   LAND COUNTER
+========================================================= */
+
+#overview-pane .overview-land-card .heading-count {
+    min-width: 61px;
+    flex: none;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: var(--primary-green-soft);
+    text-align: center;
+}
+
+#overview-pane .overview-land-card .heading-count strong {
+    display: block;
+    color: var(--primary-green-dark);
+    font-size: 19px;
+    font-weight: 950;
+    line-height: 1;
+}
+
+#overview-pane .overview-land-card .heading-count span {
+    display: block;
+    margin-top: 2px;
+    color: var(--primary-green);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   LAND GRID
+========================================================= */
+
+#overview-pane .land-list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+
+/* =========================================================
+   LAND CARD
+========================================================= */
+
+#overview-pane .land-record-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 13px;
+    background: #fffdf8;
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        transform .18s ease;
+}
+
+#overview-pane .land-record-card:hover {
+    transform: translateY(-1px);
+    border-color: #bbf7d0;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+}
+
+
+/* =========================================================
+   LAND CARD TOP
+========================================================= */
+
+#overview-pane .land-card-top {
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#overview-pane .land-record-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--primary-green-dark);
+    font-size: 11.5px;
+    font-weight: 850;
+}
+
+#overview-pane .land-record-badge i {
+    color: var(--primary-green);
+}
+
+#overview-pane .land-size-pill {
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+    font-size: 10.5px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   LAND INFO
+========================================================= */
+
+#overview-pane .land-main-info {
+    display: grid;
+    gap: 7px;
+}
+
+#overview-pane .land-data-row {
+    min-height: 55px;
+    padding: 9px 10px;
+    border: 1px solid #e8e1d4;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+#overview-pane .land-data-row span {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-muted);
+    font-size: 9.5px;
+    font-weight: 650;
+}
+
+#overview-pane .land-data-row strong {
+    display: block;
+    color: var(--dark-slate);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   VIEW DEED BUTTON
+========================================================= */
+
+#overview-pane .btn-view-deed {
+    width: 100%;
+    min-height: 38px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(
+        135deg,
+        #15803d,
+        #22c55e
+    );
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 850;
+    cursor: pointer;
+    transition:
+        transform .18s ease,
+        box-shadow .18s ease;
+}
+
+#overview-pane .btn-view-deed:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(22, 163, 74, .18);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   เฉพาะ SCHEDULE + LAND
+========================================================= */
+
+@media (max-width: 900px) {
+    #overview-pane .farming-phase-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #overview-pane .land-list-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    #overview-pane .farming-phase-card .section-heading-large,
+    #overview-pane .overview-land-card .section-heading-large {
+        align-items: flex-start;
+    }
+
+    #overview-pane .overview-land-card .heading-count {
+        min-width: 54px;
+    }
+
+    #overview-pane .phase-card {
+        min-height: 215px;
+    }
+}
+
+
+
+
+/* =========================================================
+   FARMING SCHEDULE
+   COMPATIBILITY FOR CURRENT JSP:
+   .schedule-grid / .schedule-card / .schedule-no / .schedule-date
+========================================================= */
+
+#overview-pane .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+#overview-pane .schedule-card {
+    position: relative;
+    min-width: 0;
+    min-height: 175px;
+    padding: 20px 18px 18px;
+    border: 1px solid #dbe4ee;
+    border-radius: 14px;
+    background: #ffffff;
+    transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+#overview-pane .schedule-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-green-border);
+    box-shadow: 0 7px 20px rgba(15, 23, 42, .06);
+}
+
+#overview-pane .schedule-card.active {
+    border-color: #4ade80;
+    background: linear-gradient(
+        145deg,
+        #f0fdf4 0%,
+        #ffffff 100%
+    );
+}
+
+#overview-pane .schedule-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 30px;
+    margin-bottom: 10px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+#overview-pane .schedule-card.active .schedule-no {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+#overview-pane .schedule-card > small {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 750;
+    line-height: 1.45;
+}
+
+#overview-pane .schedule-card h3 {
+    margin: 0 0 14px;
+    color: var(--dark-slate);
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+#overview-pane .schedule-date {
+    min-height: 42px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 1px solid #dbe4ee;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+#overview-pane .schedule-date i {
+    color: var(--primary-green);
+    font-size: 13px;
+}
+
+#overview-pane .schedule-card.active .schedule-date {
+    border-color: var(--primary-green-border);
+    background: #ffffff;
+}
+
+@media (max-width: 900px) {
+    #overview-pane .schedule-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #overview-pane .schedule-card {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 650px) {
+    #overview-pane .schedule-card {
+        padding: 17px 15px;
+    }
+
+    #overview-pane .schedule-card h3 {
+        font-size: 18px;
+    }
+
+    #overview-pane .schedule-card > small,
+    #overview-pane .schedule-date {
+        font-size: 12px;
+    }
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+}
+
+.data-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.data-table th {
+    padding: 13px 15px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 850;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 14px 15px;
+    border-top: 1px solid #eef2f7;
+    color: #334155;
+    font-size: 13.5px;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background: #fcfdfc;
+}
+
+.data-table tfoot td {
+    background: #f8fafc;
+    color: var(--dark-slate);
+    font-weight: 900;
+}
+
+.data-table .item-name {
+    color: var(--dark-slate);
+    font-weight: 850;
+}
+
+.data-table .money {
+    color: var(--primary-green-dark);
+    font-weight: 850;
+}
+
+
+/* =========================================================
+   MONITORING
+========================================================= */
+.monitoring-list {
+    display: grid;
+    gap: 12px;
+}
+
+.monitoring-card {
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.monitoring-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.monitoring-number {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+    font-size: 15px;
+    font-weight: 950;
+}
+
+.monitoring-head h3 {
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 14.5px;
+    font-weight: 900;
+}
+
+.monitoring-head span {
+    color: var(--text-muted);
+    font-size: 11.5px;
+}
+
+.monitor-status {
+    margin-left: auto;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11px !important;
+    font-weight: 850;
+}
+
+.monitor-status.normal {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+.monitor-status.problem {
+    background: var(--danger-soft);
+    color: var(--danger-dark);
+}
+
+.monitoring-info {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.monitoring-info > div {
+    padding: 11px 12px;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.monitoring-info span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.monitoring-info strong {
+    color: var(--dark-slate);
+    font-size: 13px;
+}
+
+.monitor-note {
+    margin-top: 11px;
+    padding: 11px 12px;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    background: #fffbea;
+    color: #475569;
+    font-size: 12.5px;
+}
+
+
+/* =========================================================
+   REQUISITION
+========================================================= */
+.requisition-kpi-grid {
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.req-kpi {
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.req-kpi span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11.5px;
+}
+
+.req-kpi strong {
+    display: inline-block;
+    margin-top: 3px;
+    color: var(--dark-slate);
+    font-size: 23px;
+    font-weight: 950;
+}
+
+.req-kpi small {
+    margin-left: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.req-kpi.waiting {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.req-kpi.waiting strong {
+    color: #2563eb;
+}
+
+.req-kpi.approved {
+    border-color: var(--primary-green-border);
+    background: var(--primary-green-soft);
+}
+
+.req-kpi.approved strong {
+    color: var(--primary-green-dark);
+}
+
+.req-kpi.rejected {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+
+.req-kpi.rejected strong {
+    color: var(--danger-dark);
+}
+
+.requisition-list {
+    display: grid;
+    gap: 10px;
+}
+
+.requisition-card {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.req-main {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.req-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--accent-orange-soft);
+    color: var(--accent-orange);
+    font-size: 18px;
+}
+
+.req-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.req-title h3 {
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 14.5px;
+    font-weight: 950;
+}
+
+.req-status {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 850;
+}
+
+.req-status.submitted {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.req-status.approved {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+.req-status.rejected {
+    background: var(--danger-soft);
+    color: var(--danger-dark);
+}
+
+.req-meta {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.req-view-btn {
+    flex: none;
+    padding: 9px 14px;
+    border-radius: 7px;
+    background: var(--primary-green);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.req-view-btn:hover {
+    background: var(--primary-green-dark);
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   PERFORMANCE
+========================================================= */
+.performance-summary-grid {
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.finance-summary-card {
+    min-height: 96px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .035);
+}
+
+.finance-summary-card span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.finance-summary-card strong {
+    display: block;
+    margin-top: 6px;
+    color: var(--dark-slate);
+    font-size: 24px;
+    font-weight: 950;
+}
+
+.finance-summary-card.revenue {
+    border-top: 3px solid #0284c7;
+}
+
+.finance-summary-card.cost {
+    border-top: 3px solid #ea580c;
+}
+
+.finance-summary-card.net {
+    border-top: 3px solid var(--primary-green);
+}
+
+.finance-summary-card.net strong {
+    color: var(--primary-green-dark);
+}
+
+.finance-summary-card.net strong.negative {
+    color: var(--danger);
+}
+
+.table-number {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.waste-value {
+    color: var(--accent-orange) !important;
+}
+
+.net-quantity {
+    color: var(--primary-green-dark) !important;
+    font-weight: 850;
+}
+
+
+/* =========================================================
+   COST TOTAL
+========================================================= */
+.cost-total-badge {
+    margin-left: auto;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: var(--accent-orange-soft);
+    color: var(--accent-orange);
+    font-size: 12.5px;
+    font-weight: 900;
+}
+
+
+/* =========================================================
+   COST INNER TABS
+========================================================= */
+.cost-table-tabs {
+    margin-bottom: 16px;
+    padding: 7px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    border: 1px solid #dfe6e2;
+    border-radius: 12px;
+    background: #f8faf9;
+}
+
+.cost-table-tab {
+    min-height: 64px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    color: #475569;
+    text-align: left;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.cost-table-tab:hover {
+    border-color: #dbe5df;
+    background: #ffffff;
+}
+
+.cost-table-tab.active {
+    border-color: var(--primary-green-border);
+    background: #ffffff;
+    color: var(--primary-green-dark);
+    box-shadow: 0 4px 12px rgba(22, 163, 74, .06);
+}
+
+.cost-tab-icon {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+.cost-tab-icon.initial {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+.cost-tab-icon.additional {
+    background: var(--accent-orange-soft);
+    color: var(--accent-orange);
+}
+
+.cost-tab-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.cost-tab-text strong {
+    display: block;
+    color: var(--dark-slate);
+    font-size: 13.5px;
+    font-weight: 900;
+}
+
+.cost-tab-text small {
+    display: block;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 10.5px;
+}
+
+.cost-tab-count {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.cost-table-tab.active .cost-tab-count {
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+}
+
+
+/* =========================================================
+   COST PANES
+========================================================= */
+.cost-tab-pane {
+    display: none;
+}
+
+.cost-tab-pane.active {
+    display: block;
+    animation: costPaneIn .16s ease;
+}
+
+@keyframes costPaneIn {
+    from {
+        opacity: 0;
+        transform: translateY(3px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================================
+   COST BLOCK
+========================================================= */
+.cost-block {
+    margin-bottom: 14px;
+    overflow: hidden;
+    border: 1px solid #e2ded2;
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.cost-block:last-child {
+    margin-bottom: 0;
+}
+
+.cost-block-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #ece8de;
+    background: #fffefa;
+}
+
+.cost-block-header strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--dark-slate);
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.cost-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 900;
+}
+
+.cost-type.initial {
+    color: var(--primary-green-dark);
+}
+
+.cost-type.additional {
+    color: var(--accent-orange);
+}
+
+.cost-date {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+.empty-state {
+    padding: 42px 20px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-state > i {
+    display: block;
+    margin-bottom: 10px;
+    color: #cbd5e1;
+    font-size: 36px;
+}
+
+.empty-state h3 {
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 15.5px;
+    font-weight: 900;
+}
+
+.empty-state p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+}
+
+
+/* =========================================================
+   IMAGE VIEWER
+========================================================= */
+.image-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, .92);
+}
+
+.viewer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.viewer-content img {
+    max-width: 86vw;
+    max-height: 82vh;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .38);
+}
+
+.viewer-close,
+.viewer-arrow {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: var(--dark-slate);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.viewer-close {
+    top: 20px;
+    right: 22px;
+}
+
+.viewer-arrow {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.viewer-arrow.left {
+    left: 20px;
+}
+
+.viewer-arrow.right {
+    right: 20px;
+}
+
+.image-counter {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--dark-slate);
+    font-size: 12px;
+    font-weight: 850;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media(max-width: 900px) {
+    .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .performance-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-tabs .nav {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .farming-phase-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .farmer-info-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .land-list-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .requisition-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* =========================================================
+   MONITORING GALLERY
+========================================================= */
+.monitoring-gallery {
+    margin-top: 14px;
+}
+
+.monitoring-gallery-heading {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.monitoring-gallery-heading > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dark-slate);
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.monitoring-gallery-heading > span i {
+    color: var(--primary-green);
+}
+
+.monitoring-gallery-heading small {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 650;
+}
+
+.monitoring-gallery-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.monitoring-image-btn {
+    width: 100px;
+    height: 82px;
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    border: 1.5px solid var(--border-color);
+    border-radius: 9px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.monitoring-image-btn img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .2s ease;
+}
+
+.monitoring-image-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, .46);
+    color: #ffffff;
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity .18s ease;
+}
+
+.monitoring-image-btn:hover {
+    border-color: var(--primary-green-border);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .10);
+}
+
+.monitoring-image-btn:hover img {
+    transform: scale(1.06);
+}
+
+.monitoring-image-btn:hover .monitoring-image-overlay {
+    opacity: 1;
+}
+
+
+/* =========================================================
+   PURCHASE ACTION BUTTON & DISABLED STYLES
+========================================================= */
+.purchase-action-btn {
+    height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 850;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.purchase-action-btn:hover {
+    background: #15803d;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.purchase-action-btn.disabled {
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.purchase-action-btn.disabled i {
+    color: #94a3b8 !important;
+}
+
+.sale-modal {
+    border: none;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 65px rgba(15, 23, 42, .25);
+}
+
+.purchase-modal-card {
+    overflow: hidden;
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 24px 65px rgba(15, 23, 42, .22);
+}
+
+.purchase-modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fdf9;
+}
+
+.modal-badge-mini {
+    display: block;
+    margin-bottom: 4px;
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+
+.purchase-modal-header h4,
+.purchase-modal-card h4 {
+    font-size: 18px;
+    font-weight: 950;
+    color: var(--dark);
+    margin: 0;
+}
+
+.modal-subtext {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.purchase-context-banner {
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.context-item {
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #f8faf9;
+}
+
+.context-item span {
+    display: block;
+    color: #64748b;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.context-item strong {
+    display: block;
+    margin-top: 3px;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.purchase-price {
+    color: #15803d !important;
+}
+
+.purchase-form-group {
+    margin-bottom: 16px;
+}
+
+.purchase-form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.required {
+    color: #dc2626;
+}
+
+.input-unit-wrap {
+    position: relative;
+}
+
+.purchase-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 62px 0 14px;
+    border: 1.5px solid #d7dee2;
+    border-radius: 10px;
+    outline: none;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.purchase-input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, .1);
+}
+
+.unit-text {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.purchase-help {
+    display: block;
+    margin-top: 5px;
+    color: #64748b;
+    font-size: 11.5px;
+}
+
+.purchase-calculation-card {
+    padding: 16px;
+    border: 1.5px solid #dce5df;
+    border-radius: 12px;
+    background: #f8fbf9;
+}
+
+.calc-row {
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.calc-row strong {
+    color: #0f172a;
+    font-size: 13.5px;
+}
+
+.calc-row.waste strong {
+    color: #dc2626;
+}
+
+.calc-row.net strong {
+    color: #15803d;
+}
+
+.calc-row.total {
+    margin-top: 6px;
+    padding-top: 11px;
+    border-top: 1.5px solid #dbe4de;
+}
+
+.calc-row.total strong {
+    color: #15803d;
+    font-size: 18px;
+    font-weight: 950;
+}
+
+.calc-divider {
+    height: 1px;
+    margin: 6px 0;
+    background: #e2e8f0;
+}
+
+.modal-footer {
+    padding: 14px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn-purchase-cancel,
+.btn-purchase-confirm {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 850;
+}
+
+.btn-purchase-cancel {
+    border: 1px solid #d5dadd;
+    background: #ffffff;
+    color: #475569;
+}
+
+.btn-purchase-confirm {
+    border: 1px solid #16a34a;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+.btn-purchase-confirm:hover {
+    background: #15803d;
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+@media(max-width: 650px) {
+    .page-container {
+        width: calc(100% - 22px);
+        margin-top: 22px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .summary-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+
+    .detail-tabs .nav {
+        grid-template-columns: 1fr;
+    }
+
+    .content-card {
+        padding: 18px;
+    }
+
+    .section-heading-large {
+        align-items: flex-start;
+    }
+
+    .section-heading-large .section-heading-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+
+    .section-heading-large h2 {
+        font-size: 17px;
+    }
+
+    .section-heading-large p {
+        font-size: 11px;
+    }
+
+    .heading-count {
+        display: none;
+    }
+
+    .farmer-info-grid,
+    .monitoring-info,
+    .requisition-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .farmer-info-grid .full {
+        grid-column: auto;
+    }
+
+    .requisition-card {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .req-view-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .cost-table-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    .cost-block-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cost-total-badge {
+        margin-left: 0;
+    }
+}
+
+/* =========================================================
+   OVERVIEW FINAL FIX
+   FARMING SCHEDULE + REGISTERED FARMLAND
+   ใช้กับ JSP ปัจจุบัน:
+   .schedule-grid / .schedule-card / .schedule-no / .schedule-date
+   .land-grid / .land-card / .land-title / .land-info / .view-land-btn
+========================================================= */
+
+/* ---------------------------------------------------------
+   SECTION CARD
+--------------------------------------------------------- */
+#overview-pane > .content-card {
+    padding: 26px;
+    border: 1px solid #e4ded2;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 7px 22px rgba(62, 50, 31, .055);
+}
+
+/* ---------------------------------------------------------
+   SECTION HEADING
+--------------------------------------------------------- */
+#overview-pane > .content-card .section-heading {
+    gap: 14px;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+}
+
+#overview-pane > .content-card .section-heading-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    font-size: 19px;
+}
+
+#overview-pane > .content-card .section-heading .eyebrow {
+    margin-bottom: 1px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .085em;
+}
+
+#overview-pane > .content-card .section-heading h2 {
+    font-size: 21px;
+    line-height: 1.3;
+}
+
+#overview-pane > .content-card .section-heading p {
+    margin-top: 3px;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* ส่วนแปลงที่ดินใช้โทนฟ้าเหมือนตัวอย่าง */
+#overview-pane > .content-card:nth-of-type(3) .section-heading-icon {
+    background: var(--accent-blue-soft);
+    color: var(--accent-blue);
+}
+
+/* =========================================================
+   FARMING SCHEDULE
+========================================================= */
+#overview-pane .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+#overview-pane .schedule-card {
+    position: relative;
+    min-width: 0;
+    min-height: 230px;
+    padding: 74px 18px 18px;
+    overflow: hidden;
+    border: 1px solid #dbe4ee;
+    border-radius: 15px;
+    background: #ffffff;
+    transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+#overview-pane .schedule-card:hover {
+    transform: translateY(-2px);
+    border-color: #cbd9e6;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+}
+
+#overview-pane .schedule-card.active {
+    border-color: #86efac;
+    background: linear-gradient(145deg, #f7fff9 0%, #ffffff 72%);
+}
+
+/* ไอคอนด้านซ้ายบน - เพิ่มด้วย CSS โดยไม่ต้องแก้ JSP */
+#overview-pane .schedule-card::before {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 18px;
+}
+
+#overview-pane .schedule-card:nth-child(1)::before {
+    content: "\f468";
+    background: #fef3c7;
+    color: #d97706;
+}
+
+#overview-pane .schedule-card:nth-child(2)::before {
+    content: "\f4d8";
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+#overview-pane .schedule-card:nth-child(3)::before {
+    content: "\f291";
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+/* เลข 01 / 02 / 03 ด้านขวาบน */
+#overview-pane .schedule-no {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 31px;
+    font-weight: 950;
+    line-height: 1;
+    user-select: none;
+}
+
+#overview-pane .schedule-card.active .schedule-no {
+    background: transparent;
+    color: #d1fae5;
+}
+
+#overview-pane .schedule-card > small {
+    display: block;
+    margin: 0 0 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.4;
+}
+
+#overview-pane .schedule-card h3 {
+    margin: 0 0 12px;
+    padding-right: 20px;
+    color: var(--dark-slate);
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+#overview-pane .schedule-date {
+    min-height: 42px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    border: 1px solid #dbe4ee;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+#overview-pane .schedule-date i {
+    margin-right: 1px;
+    color: var(--primary-green);
+    font-size: 12px;
+}
+
+#overview-pane .schedule-card.active .schedule-date {
+    border-color: #bbf7d0;
+}
+
+/* =========================================================
+   REGISTERED FARMLAND
+========================================================= */
+#overview-pane .section-counter {
+    min-width: 48px;
+    padding: 7px 10px;
+    border: 1px solid #a7f3d0;
+    border-radius: 9px;
+    background: #f0fdf4;
+    color: var(--primary-green-dark);
+    font-size: 19px;
+    line-height: 1;
+    text-align: center;
+}
+
+#overview-pane .section-counter small {
+    margin-top: 4px;
+    font-size: 9px;
+    line-height: 1;
+}
+
+#overview-pane .land-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 360px));
+    justify-content: start;
+    gap: 15px;
+}
+
+#overview-pane .land-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e7ddca;
+    border-radius: 14px;
+    background: #fffdf8;
+    transition:
+        transform .18s ease,
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+#overview-pane .land-card:hover {
+    transform: translateY(-2px);
+    border-color: #bbf7d0;
+    box-shadow: 0 7px 20px rgba(15, 23, 42, .05);
+}
+
+#overview-pane .land-title {
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#overview-pane .land-title > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--primary-green-dark);
+    font-size: 12px;
+    font-weight: 850;
+}
+
+#overview-pane .land-title > span i {
+    color: var(--primary-green);
+    font-size: 12px;
+}
+
+#overview-pane .land-title > strong {
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--primary-green-light);
+    color: var(--primary-green-dark);
+    font-size: 11px;
+    font-weight: 850;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+#overview-pane .land-info {
+    min-height: 58px;
+    margin-top: 8px;
+    padding: 10px 11px;
+    border: 1px solid #e8e1d4;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+#overview-pane .land-info span {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+#overview-pane .land-info strong {
+    display: block;
+    margin: 0;
+    color: var(--dark-slate);
+    font-size: 13px;
+    font-weight: 850;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#overview-pane .view-land-btn {
+    width: 100%;
+    min-height: 39px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #15803d, #22c55e);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 850;
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+        transform .18s ease,
+        box-shadow .18s ease,
+        filter .18s ease;
+}
+
+#overview-pane .view-land-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(22, 163, 74, .20);
+    filter: brightness(1.02);
+}
+
+#overview-pane .view-land-btn:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVE - OVERVIEW
+========================================================= */
+@media (max-width: 900px) {
+    #overview-pane .schedule-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #overview-pane .schedule-card {
+        min-height: 210px;
+    }
+
+    #overview-pane .land-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    #overview-pane > .content-card {
+        padding: 18px;
+        border-radius: 15px;
+    }
+
+    #overview-pane > .content-card .section-heading {
+        align-items: flex-start;
+        gap: 11px;
+    }
+
+    #overview-pane > .content-card .section-heading-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+    }
+
+    #overview-pane > .content-card .section-heading h2 {
+        font-size: 18px;
+    }
+
+    #overview-pane > .content-card .section-heading p {
+        font-size: 11.5px;
+    }
+
+    #overview-pane .schedule-card {
+        min-height: 195px;
+        padding: 70px 15px 15px;
+    }
+
+    #overview-pane .schedule-card::before {
+        top: 15px;
+        left: 15px;
+        width: 40px;
+        height: 40px;
+        font-size: 17px;
+    }
+
+    #overview-pane .schedule-no {
+        top: 12px;
+        right: 13px;
+        font-size: 28px;
+    }
+
+    #overview-pane .schedule-card h3 {
+        font-size: 16px;
+    }
+
+    #overview-pane .schedule-date {
+        font-size: 11.5px;
+    }
+
+    #overview-pane .land-card {
+        padding: 14px;
+    }
+
+    #overview-pane .land-title {
+        align-items: flex-start;
+    }
+
+    #overview-pane .land-title > strong {
+        white-space: normal;
+    }
+}
+
+/* =========================================================
+   BROKER - FARMER PROBLEM REPORT
+========================================================= */
+
+.broker-problem-section {
+    overflow: visible;
+}
+
+
+.broker-problem-list {
+    display: grid;
+    gap: 18px;
+}
+
+
+
+/* =========================================================
+   REPORT CARD
+========================================================= */
+
+.broker-problem-card {
+    overflow: hidden;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 4px 14px rgba(15, 23, 42, .04);
+}
+
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.broker-problem-head {
+    padding: 17px 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    border-bottom: 1px solid #edf2f7;
+
+    background:
+        linear-gradient(
+            135deg,
+            #fffdf9,
+            #ffffff
+        );
+}
+
+
+.broker-problem-head-left {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+}
+
+
+.broker-problem-number {
+    width: 46px;
+    height: 46px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: #fff7ed;
+    color: #ea580c;
+
+    font-size: 16px;
+    font-weight: 950;
+}
+
+
+.broker-problem-title {
+    min-width: 0;
+}
+
+
+.broker-problem-title > span {
+    display: block;
+
+    margin-bottom: 2px;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+
+.broker-problem-title h3 {
+    margin: 0;
+
+    color: #0f172a;
+
+    font-size: 17px;
+    font-weight: 900;
+
+    line-height: 1.4;
+}
+
+
+.broker-problem-meta {
+    margin-top: 5px;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+
+.broker-problem-meta span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: #64748b;
+
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+
+
+/* =========================================================
+   RESPONSE STATUS
+========================================================= */
+
+.broker-problem-status {
+    flex: none;
+
+    padding: 6px 10px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-weight: 850;
+
+    white-space: nowrap;
+}
+
+
+.broker-problem-status.waiting {
+    border: 1px solid #fde68a;
+
+    background: #fffbeb;
+    color: #a16207;
+}
+
+
+.broker-problem-status.replied {
+    border: 1px solid #bbf7d0;
+
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+
+
+/* =========================================================
+   BODY
+========================================================= */
+
+.broker-problem-body {
+    padding: 18px;
+}
+
+
+
+/* =========================================================
+   INFO GRID
+========================================================= */
+
+.broker-problem-info-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+
+.broker-problem-info {
+    min-height: 74px;
+
+    padding: 13px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+
+    background: #f8fafc;
+}
+
+
+.broker-problem-info-icon {
+    width: 38px;
+    height: 38px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: #dcfce7;
+    color: #15803d;
+
+    font-size: 14px;
+}
+
+
+.broker-problem-info.danger
+.broker-problem-info-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+.broker-problem-info span {
+    display: block;
+
+    color: #64748b;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+.broker-problem-info strong {
+    display: block;
+
+    margin-top: 2px;
+
+    color: #0f172a;
+
+    font-size: 13.5px;
+    font-weight: 850;
+
+    line-height: 1.45;
+}
+
+
+
+/* =========================================================
+   FARMER MESSAGE
+========================================================= */
+
+.broker-farmer-message {
+    margin-top: 14px;
+
+    padding: 13px 14px;
+
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #16a34a;
+
+    border-radius: 10px;
+
+    background: #fbfefc;
+}
+
+
+.broker-farmer-message-head span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color: #15803d;
+
+    font-size: 11px;
+    font-weight: 850;
+}
+
+
+.broker-farmer-message p {
+    margin: 7px 0 0;
+
+    color: #334155;
+
+    font-size: 13px;
+
+    line-height: 1.75;
+
+    white-space: pre-line;
+}
+
+
+
+/* =========================================================
+   PROBLEM GALLERY
+========================================================= */
+
+.broker-problem-gallery {
+    margin-top: 15px;
+}
+
+
+
+/* =========================================================
+   BROKER RESPONSE
+========================================================= */
+
+.broker-response-area {
+    margin-top: 18px;
+
+    padding: 16px;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f8fbff,
+            #ffffff
+        );
+}
+
+
+.broker-response-area-head {
+    margin-bottom: 13px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+
+.broker-response-title {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.broker-response-avatar {
+    width: 40px;
+    height: 40px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: #dbeafe;
+    color: #2563eb;
+
+    font-size: 16px;
+}
+
+
+.broker-response-title span {
+    display: block;
+
+    color: #2563eb;
+
+    font-size: 9.5px;
+    font-weight: 900;
+
+    letter-spacing: .06em;
+}
+
+
+.broker-response-title h4 {
+    margin: 1px 0 0;
+
+    color: #0f172a;
+
+    font-size: 14px;
+    font-weight: 900;
+}
+
+
+.broker-response-date {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: #64748b;
+
+    font-size: 10.5px;
+    font-weight: 650;
+}
+
+
+
+/* =========================================================
+   EXISTING REPLY
+========================================================= */
+
+.broker-existing-reply {
+    margin-bottom: 13px;
+
+    padding: 12px 13px;
+
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+
+    background: #f0fdf4;
+}
+
+
+.broker-existing-reply-icon {
+    width: 31px;
+    height: 31px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #dcfce7;
+    color: #16a34a;
+
+    font-size: 12px;
+}
+
+
+.broker-existing-reply span {
+    display: block;
+
+    color: #15803d;
+
+    font-size: 10px;
+    font-weight: 850;
+}
+
+
+.broker-existing-reply p {
+    margin: 3px 0 0;
+
+    color: #334155;
+
+    font-size: 12.5px;
+
+    line-height: 1.7;
+
+    white-space: pre-line;
+}
+
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.broker-reply-form {
+    margin: 0;
+}
+
+
+.broker-reply-field label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #334155;
+
+    font-size: 11.5px;
+    font-weight: 850;
+}
+
+
+.broker-reply-field textarea {
+    width: 100%;
+
+    min-height: 105px;
+
+    padding: 11px 12px;
+
+    resize: vertical;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #ffffff;
+    color: #0f172a;
+
+    font-family: "Noto Sans Thai", sans-serif;
+
+    font-size: 13px;
+    line-height: 1.65;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+
+.broker-reply-field textarea:focus {
+    border-color: #3b82f6;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(59, 130, 246, .10);
+}
+
+
+.broker-reply-field textarea::placeholder {
+    color: #94a3b8;
+}
+
+
+
+/* =========================================================
+   HELPER
+========================================================= */
+
+.broker-reply-helper {
+    margin-top: 6px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.broker-reply-helper span {
+    display: inline-flex;
+    align-items: flex-start;
+
+    gap: 5px;
+
+    color: #64748b;
+
+    font-size: 10px;
+
+    line-height: 1.45;
+}
+
+
+.broker-reply-helper span i {
+    margin-top: 2px;
+
+    color: #2563eb;
+}
+
+
+.broker-reply-helper small {
+    flex: none;
+
+    color: #94a3b8;
+
+    font-size: 9.5px;
+}
+
+
+
+/* =========================================================
+   ACTION
+========================================================= */
+
+.broker-reply-actions {
+    margin-top: 10px;
+
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+.broker-reply-submit {
+    min-height: 39px;
+
+    padding: 0 15px;
+
+    border: none;
+    border-radius: 9px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #1d4ed8
+        );
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 11.5px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        transform .18s ease,
+        box-shadow .18s ease;
+}
+
+
+.broker-reply-submit:hover {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 6px 14px
+        rgba(37, 99, 235, .20);
+}
+
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.problem-empty-state {
+    padding: 45px 20px;
+}
+
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .broker-problem-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+
+    .broker-problem-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+
+    .broker-problem-status {
+        margin-left: 59px;
+    }
+
+
+    .broker-response-area-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+
+    .broker-reply-helper {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+
+    .broker-reply-actions {
+        justify-content: stretch;
+    }
+
+
+    .broker-reply-submit {
+        width: 100%;
+    }
+
+
+    .broker-problem-title h3 {
+        font-size: 15px;
+    }
+
+}
+
+/* =========================================================
+   BROKER PROBLEM REPORT COLLAPSE
+========================================================= */
+
+.broker-problem-card {
+    padding: 0 !important;
+    overflow: hidden;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+
+    background: #ffffff;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease;
+}
+
+
+.broker-problem-card:hover {
+    border-color: #cbd5e1;
+
+    box-shadow:
+        0 5px 16px
+        rgba(15, 23, 42, .05);
+}
+
+
+
+/* =========================================================
+   COLLAPSE HEADER
+========================================================= */
+
+.broker-problem-head {
+    width: 100%;
+
+    padding: 16px 18px;
+
+    border: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #fffdf9,
+            #ffffff
+        );
+
+    text-align: left;
+
+    cursor: pointer;
+}
+
+
+.broker-problem-head:hover {
+    background: #fffcf8;
+}
+
+
+.broker-problem-head:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .16);
+    outline-offset: -3px;
+}
+
+
+
+/* =========================================================
+   HEADER LEFT
+========================================================= */
+
+.broker-problem-head-left {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+}
+
+
+.broker-problem-number {
+    width: 44px;
+    height: 44px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: #fff7ed;
+    color: #ea580c;
+
+    font-size: 15px;
+    font-weight: 950;
+}
+
+
+.broker-problem-title {
+    min-width: 0;
+}
+
+
+.broker-problem-title > span {
+    display: block;
+
+    margin-bottom: 1px;
+
+    color: #94a3b8;
+
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+
+.broker-problem-title h3 {
+    margin: 0;
+
+    color: #0f172a;
+
+    font-size: 16px;
+    font-weight: 900;
+
+    line-height: 1.35;
+}
+
+
+.broker-problem-meta {
+    margin-top: 4px;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 11px;
+}
+
+
+.broker-problem-meta span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: #64748b;
+
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+
+
+/* =========================================================
+   HEADER RIGHT
+========================================================= */
+
+.broker-problem-head-right {
+    flex: none;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+
+.broker-collapse-arrow {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: #f8fafc;
+    color: #64748b;
+
+    font-size: 11px;
+}
+
+
+.broker-collapse-arrow i {
+    transition: transform .22s ease;
+}
+
+
+
+/*
+   Bootstrap เปลี่ยน aria-expanded เป็น true
+   ตอนเปิด collapse
+*/
+.broker-problem-head[aria-expanded="true"]
+.broker-collapse-arrow i {
+    transform: rotate(180deg);
+}
+
+
+.broker-problem-head[aria-expanded="true"]
+.broker-collapse-arrow {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.broker-problem-status {
+    padding: 6px 10px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    border-radius: 999px;
+
+    font-size: 10.5px;
+    font-weight: 850;
+
+    white-space: nowrap;
+}
+
+
+.broker-problem-status.waiting {
+    border: 1px solid #fde68a;
+
+    background: #fffbeb;
+    color: #a16207;
+}
+
+
+.broker-problem-status.replied {
+    border: 1px solid #bbf7d0;
+
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+
+
+/* =========================================================
+   COLLAPSE BODY
+========================================================= */
+
+.broker-problem-body {
+    padding: 17px 18px 18px;
+
+    border-top: 1px solid #edf2f7;
+
+    background: #ffffff;
+}
+
+
+
+/* =========================================================
+   INFO
+========================================================= */
+
+.broker-problem-info-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 11px;
+}
+
+
+.broker-problem-info {
+    min-height: 68px;
+
+    padding: 11px 12px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    background: #f8fafc;
+}
+
+
+.broker-problem-info-icon {
+    width: 35px;
+    height: 35px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #dcfce7;
+    color: #15803d;
+
+    font-size: 13px;
+}
+
+
+.broker-problem-info.danger
+.broker-problem-info-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+.broker-problem-info span {
+    display: block;
+
+    color: #64748b;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+.broker-problem-info strong {
+    display: block;
+
+    margin-top: 1px;
+
+    color: #0f172a;
+
+    font-size: 12.5px;
+    font-weight: 850;
+
+    line-height: 1.4;
+}
+
+
+
+/* =========================================================
+   FARMER NOTE
+========================================================= */
+
+.broker-farmer-message {
+    margin-top: 12px;
+
+    padding: 11px 12px;
+
+    border: 1px solid #dbe7df;
+    border-left: 3px solid #16a34a;
+
+    border-radius: 9px;
+
+    background: #fbfefc;
+}
+
+
+.broker-farmer-message-head span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: #15803d;
+
+    font-size: 10.5px;
+    font-weight: 850;
+}
+
+
+.broker-farmer-message p {
+    margin: 5px 0 0;
+
+    color: #334155;
+
+    font-size: 12px;
+
+    line-height: 1.65;
+
+    white-space: pre-line;
+}
+
+
+
+/* =========================================================
+   BROKER RESPONSE
+========================================================= */
+
+.broker-response-area {
+    margin-top: 15px;
+
+    padding: 14px;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 11px;
+
+    background: #f8fbff;
+}
+
+
+.broker-response-area-head {
+    margin-bottom: 11px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.broker-response-title {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+}
+
+
+.broker-response-avatar {
+    width: 36px;
+    height: 36px;
+
+    flex: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #dbeafe;
+    color: #2563eb;
+
+    font-size: 14px;
+}
+
+
+.broker-response-title span {
+    display: block;
+
+    color: #2563eb;
+
+    font-size: 8.5px;
+    font-weight: 900;
+
+    letter-spacing: .06em;
+}
+
+
+.broker-response-title h4 {
+    margin: 1px 0 0;
+
+    color: #0f172a;
+
+    font-size: 13px;
+    font-weight: 900;
+}
+
+
+
+/* =========================================================
+   TEXTAREA
+========================================================= */
+
+.broker-reply-field label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #334155;
+
+    font-size: 10.5px;
+    font-weight: 850;
+}
+
+
+.broker-reply-field textarea {
+    width: 100%;
+
+    min-height: 92px;
+
+    padding: 10px 11px;
+
+    resize: vertical;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #0f172a;
+
+    outline: none;
+
+    font-family: "Noto Sans Thai", sans-serif;
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+.broker-reply-field textarea:focus {
+    border-color: #3b82f6;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(59, 130, 246, .09);
+}
+
+
+
+/* =========================================================
+   ACTION
+========================================================= */
+
+.broker-reply-actions {
+    margin-top: 9px;
+
+    display: flex;
+    justify-content: flex-end;
+}
+
+
+.broker-reply-submit {
+    min-height: 37px;
+
+    padding: 0 14px;
+
+    border: 0;
+    border-radius: 8px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    background: #2563eb;
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 10.5px;
+    font-weight: 850;
+
+    cursor: pointer;
+}
+
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 760px) {
+
+    .broker-problem-head {
+        padding: 14px;
+    }
+
+
+    .broker-problem-head-right {
+        gap: 7px;
+    }
+
+
+    .broker-problem-status {
+        display: none;
+    }
+
+
+    .broker-problem-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .broker-problem-body {
+        padding: 14px;
+    }
+
+
+    .broker-response-area-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+
+    .broker-reply-submit {
+        width: 100%;
+    }
+
+}
+
+/* ====================================================================
+   V7: BROKER FARMER OVERVIEW — inspired by Farmer Registered Cycle Detail
+   Isolated to #overview-pane to preserve existing broker report, request,
+   purchase forms, approval flows and navigation.
+   ==================================================================== */
+.broker-farmer-page .page-container {width:min(1240px,calc(100% - 36px));}
+.broker-farmer-page .bf-summary-strip .summary-item{min-width:0}
+.broker-farmer-page .bf-summary-strip .summary-item strong{font-size:19px;overflow-wrap:anywhere}
+.broker-farmer-page .bf-summary-strip .summary-item small{white-space:nowrap}
+.broker-farmer-page .detail-tabs .nav-link{font-size:14px;line-height:1.5}
+.broker-farmer-page .detail-tabs .nav-link.active{background:linear-gradient(135deg,#15803d,#16a34a)}
+.broker-farmer-page #overview-pane{min-width:0}
+.broker-farmer-page #overview-pane .bf-eyebrow{display:block;color:#15803d;font-size:11px;font-weight:850;letter-spacing:.08em}
+.broker-farmer-page #overview-pane .bf-intro{display:flex;align-items:center;gap:17px;padding:22px 26px;margin-bottom:18px;background:linear-gradient(110deg,#eaf8ed,#fffef9 76%);border:1px solid #cae9d3;border-radius:18px}
+.broker-farmer-page #overview-pane .bf-intro-icon{width:53px;height:53px;flex:none;display:grid;place-items:center;background:#d4f4dd;color:#16803e;border-radius:14px;font-size:23px}
+.broker-farmer-page #overview-pane .bf-intro h2{margin:2px 0;color:#132c22;font-size:21px;font-weight:900}
+.broker-farmer-page #overview-pane .bf-intro p{margin:3px 0 0;color:#617467;font-size:13.5px}
+.broker-farmer-page #overview-pane .bf-identity-card{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.4fr);gap:20px;align-items:center;margin-bottom:18px;padding:21px 23px;border:1px solid #dae7db;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.broker-farmer-page #overview-pane .bf-identity-main{display:flex;align-items:center;gap:16px;min-width:0}
+.broker-farmer-page #overview-pane .bf-identity-avatar{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:17px;background:#e3f9eb;color:#15803d;font-size:26px}
+.broker-farmer-page #overview-pane .bf-identity-copy{min-width:0}
+.broker-farmer-page #overview-pane .bf-label{display:block;color:#64748b;font-size:12px;font-weight:700}
+.broker-farmer-page #overview-pane .bf-identity-copy h3{margin:3px 0;color:#0f172a;font-size:19px;font-weight:900;overflow-wrap:anywhere}
+.broker-farmer-page #overview-pane .bf-identity-copy p{margin:0;color:#64748b;font-size:13px}
+.broker-farmer-page #overview-pane .bf-identity-copy small{display:block;margin-top:6px;color:#15803d;font-size:12px}
+.broker-farmer-page #overview-pane .bf-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.broker-farmer-page #overview-pane .bf-contact-item{padding:11px 14px;border:1px solid #e5ecdf;border-radius:10px;background:#fbfcfa;min-width:0}
+.broker-farmer-page #overview-pane .bf-contact-item.full{grid-column:1/-1}
+.broker-farmer-page #overview-pane .bf-contact-item span{display:block;color:#64748b;font-size:11.5px}
+.broker-farmer-page #overview-pane .bf-contact-item strong{display:block;margin-top:3px;color:#1e293b;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.broker-farmer-page #overview-pane .bf-panel{margin-bottom:19px;padding:22px 24px;border:1px solid #dfe9df;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.broker-farmer-page #overview-pane .bf-panel-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:17px;margin-bottom:19px;border-bottom:1px solid #edf1ec}
+.broker-farmer-page #overview-pane .bf-panel-heading{display:flex;align-items:center;gap:13px;min-width:0}
+.broker-farmer-page #overview-pane .bf-panel-heading>div:last-child{min-width:0}
+.broker-farmer-page #overview-pane .bf-panel-icon{width:45px;height:45px;flex:none;display:grid;place-items:center;border-radius:12px;font-size:19px}
+.broker-farmer-page #overview-pane .bf-panel-icon.green{background:#dcfce7;color:#15803d}
+.broker-farmer-page #overview-pane .bf-panel-icon.blue{background:#e0f2fe;color:#0284c7}
+.broker-farmer-page #overview-pane .bf-panel-icon.amber{background:#fef3c7;color:#b45309}
+.broker-farmer-page #overview-pane .bf-panel-heading h3{margin:2px 0;color:#0f172a;font-size:19px;font-weight:900;line-height:1.4}
+.broker-farmer-page #overview-pane .bf-panel-heading p{margin:2px 0 0;color:#64748b;font-size:12.8px}
+.broker-farmer-page #overview-pane .bf-land-metrics{display:flex;flex-wrap:wrap;gap:9px;flex:none}
+.broker-farmer-page #overview-pane .bf-land-metric{min-width:135px;display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;padding:8px 12px;border-radius:10px;background:#f4f9f5;border:1px solid #e1eee3}
+.broker-farmer-page #overview-pane .bf-land-metric>i{grid-row:1/3;color:#16a34a;font-size:18px}
+.broker-farmer-page #overview-pane .bf-land-metric span{color:#64748b;font-size:11px}
+.broker-farmer-page #overview-pane .bf-land-metric strong{color:#166534;font-size:17px;font-weight:900;line-height:1.4}
+.broker-farmer-page #overview-pane .bf-land-metric small{color:#64748b;font-size:11px;font-weight:600}
+.broker-farmer-page #overview-pane .bf-land-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.broker-farmer-page #overview-pane .bf-land-grid.single{grid-template-columns:1fr}
+.broker-farmer-page #overview-pane .bf-land-card{min-width:0;display:flex;flex-direction:column;gap:15px;padding:18px;border:1px solid #e3e9e1;border-radius:15px;background:#fdfdfa}
+.broker-farmer-page #overview-pane .bf-land-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.broker-farmer-page #overview-pane .bf-land-title{display:flex;align-items:center;gap:10px}
+.broker-farmer-page #overview-pane .bf-pin-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:10px;background:#e6f8eb;color:#15803d;font-size:16px}
+.broker-farmer-page #overview-pane .bf-land-title small{display:block;color:#809089;font-size:10px;font-weight:850;letter-spacing:.06em}
+.broker-farmer-page #overview-pane .bf-land-title h4{margin:1px 0;color:#142d22;font-size:16px;font-weight:900}
+.broker-farmer-page #overview-pane .bf-land-area{padding:6px 10px;border-radius:8px;background:#e5f7ea;color:#166534;font-size:12px;font-weight:850;line-height:1.6}
+.broker-farmer-page #overview-pane .bf-land-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.broker-farmer-page #overview-pane .bf-land-detail{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:12px;background:#fff;border:1px solid #edf0e9;border-radius:10px}
+.broker-farmer-page #overview-pane .bf-detail-icon{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;background:#f0f6f2;color:#16a34a}
+.broker-farmer-page #overview-pane .bf-land-detail span{display:block;color:#64748b;font-size:11.5px}
+.broker-farmer-page #overview-pane .bf-land-detail strong{display:block;margin-top:3px;color:#1f2937;font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.broker-farmer-page #overview-pane .bf-deed-strip{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-radius:11px;background:#f4f9f7;border:1px dashed #c9e5d4}
+.broker-farmer-page #overview-pane .bf-deed-strip>div{min-width:0}
+.broker-farmer-page #overview-pane .bf-deed-strip>div>i{margin-right:6px;color:#15803d}
+.broker-farmer-page #overview-pane .bf-deed-strip strong{font-size:12.5px;color:#334155}
+.broker-farmer-page #overview-pane .bf-deed-strip small{display:block;margin-top:2px;color:#718096;font-size:10.5px}
+.broker-farmer-page #overview-pane .bf-deed-btn{flex:none;min-height:38px;padding:8px 12px;border:0;border-radius:9px;background:#15803d;color:white;font-size:12px;font-weight:850;cursor:pointer;transition:background .2s}
+.broker-farmer-page #overview-pane .bf-deed-btn:hover{background:#166534}
+.broker-farmer-page #overview-pane .bf-deed-unavailable{color:#64748b;font-size:11px}
+.broker-farmer-page #overview-pane .bf-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.broker-farmer-page #overview-pane .bf-date-card{display:flex;gap:15px;min-height:139px;padding:21px;border-radius:14px;border:1px solid #bbf7d0;background:linear-gradient(130deg,#f0fdf4,#fff 86%)}
+.broker-farmer-page #overview-pane .bf-date-card.harvest{border-color:#fed7aa;background:linear-gradient(130deg,#fff7ed,#fff 86%)}
+.broker-farmer-page #overview-pane .bf-date-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#dcfce7;color:#15803d;font-size:19px}
+.broker-farmer-page #overview-pane .bf-date-card.harvest .bf-date-icon{background:#ffedd5;color:#c2410c}
+.broker-farmer-page #overview-pane .bf-date-card span:not(.bf-date-icon){display:block;color:#64748b;font-size:12px;font-weight:750}
+.broker-farmer-page #overview-pane .bf-date-card strong{display:block;margin:4px 0;color:#14532d;font-size:20px;font-weight:900}
+.broker-farmer-page #overview-pane .bf-date-card.harvest strong{color:#9a3412}
+.broker-farmer-page #overview-pane .bf-date-card small{color:#64748b;font-size:11.5px}
+.broker-farmer-page #overview-pane .bf-allocation-header{flex-wrap:wrap}
+.broker-farmer-page #overview-pane .bf-allocation-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.broker-farmer-page #overview-pane .bf-allocated-badge{padding:6px 9px;border:1px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#15803d;font-weight:850;font-size:11.5px}
+.broker-farmer-page #overview-pane .bf-allocation-count{padding:6px 9px;border-radius:9px;background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:850}
+.broker-farmer-page #overview-pane .bf-allocation-toggle{padding:9px 13px;border:1px solid #bbf7d0;border-radius:9px;background:#fff;color:#15803d;font-size:12px;font-weight:850;cursor:pointer}
+.broker-farmer-page #overview-pane .bf-allocation-toggle .fa-chevron-down{margin-left:7px;transition:transform .2s}
+.broker-farmer-page #overview-pane .bf-allocation-toggle[aria-expanded="true"] .fa-chevron-down{transform:rotate(180deg)}
+.broker-farmer-page #overview-pane .bf-allocation-list{display:grid;gap:11px;padding-top:3px}
+.broker-farmer-page #overview-pane .bf-allocation-item{display:flex;gap:18px;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid #e3e9df;border-radius:11px;background:#fdfefb}
+.broker-farmer-page #overview-pane .bf-allocation-info{display:flex;min-width:0;gap:11px;align-items:center}
+.broker-farmer-page #overview-pane .bf-allocation-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:#dcfce7;color:#15803d}
+.broker-farmer-page #overview-pane .bf-allocation-icon.fertilizer{background:#fef3c7;color:#a16207}
+.broker-farmer-page #overview-pane .bf-allocation-info h4{margin:0 0 4px;font-size:14px;font-weight:850;color:#17263a;overflow-wrap:anywhere}
+.broker-farmer-page #overview-pane .bf-type-label{display:inline-flex;padding:2px 8px;border-radius:99px;background:#dcfce7;color:#15803d;font-size:10px;font-weight:850}
+.broker-farmer-page #overview-pane .bf-type-label.fertilizer{background:#fef3c7;color:#a16207}
+.broker-farmer-page #overview-pane .bf-allocation-info p{margin:5px 0 0;color:#64748b;font-size:11px;overflow-wrap:anywhere}
+.broker-farmer-page #overview-pane .bf-allocation-numbers{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr));gap:10px;min-width:min(100%,490px)}
+.broker-farmer-page #overview-pane .bf-allocation-numbers>div{padding:9px 10px;border-radius:9px;background:#fff;border:1px solid #e7ecdf}
+.broker-farmer-page #overview-pane .bf-allocation-numbers span{display:block;color:#64748b;font-size:10.8px}
+.broker-farmer-page #overview-pane .bf-allocation-numbers strong{display:block;margin-top:3px;color:#1e293b;font-size:13px;font-weight:850;white-space:nowrap}
+.broker-farmer-page #overview-pane .bf-allocation-numbers small{color:#64748b;font-size:10px;font-weight:600}
+.broker-farmer-page #overview-pane .bf-allocation-numbers .bf-amount{background:#f0fdf4;border-color:#cdebd8}
+.broker-farmer-page #overview-pane .bf-allocation-numbers .bf-amount strong{color:#15803d}
+.broker-farmer-page #overview-pane .bf-empty-state{text-align:center;padding:38px 15px;color:#64748b;background:#fbfdfb;border:1px dashed #d5e7d9;border-radius:13px}
+.broker-farmer-page #overview-pane .bf-empty-state i{display:block;margin-bottom:9px;color:#86c8a0;font-size:28px}
+.broker-farmer-page #overview-pane .bf-empty-state strong{display:block;color:#475569;font-size:15px}
+.broker-farmer-page #overview-pane .bf-empty-state p{margin:4px 0 0;font-size:12px}
+.broker-farmer-page #overview-pane .bf-empty-state.compact{padding:26px 15px}
+/* Other broker tabs retain their controls, with matching farmer panel rhythm. */
+.broker-farmer-page #monitoring-pane>.content-card,
+.broker-farmer-page #requisition-pane>.content-card,
+.broker-farmer-page #performance-pane>.content-card{border-radius:17px;border-color:#dfe9df;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.broker-farmer-page .detail-tabs{border-radius:16px}
+@media(max-width:1050px){
+ .broker-farmer-page #overview-pane .bf-identity-card{grid-template-columns:1fr}
+ .broker-farmer-page #overview-pane .bf-land-panel .bf-panel-header{flex-wrap:wrap}
+ .broker-farmer-page #overview-pane .bf-allocation-numbers{min-width:350px}
+}
+@media(max-width:760px){
+ .broker-farmer-page .page-container{width:calc(100% - 24px);margin-top:18px}
+ .broker-farmer-page #overview-pane .bf-intro{padding:17px 18px;gap:12px}
+ .broker-farmer-page #overview-pane .bf-intro h2{font-size:17px}
+ .broker-farmer-page #overview-pane .bf-panel{padding:18px}
+ .broker-farmer-page #overview-pane .bf-land-grid,.broker-farmer-page #overview-pane .bf-date-grid{grid-template-columns:1fr}
+ .broker-farmer-page #overview-pane .bf-land-details{grid-template-columns:1fr}
+ .broker-farmer-page #overview-pane .bf-allocation-item{flex-direction:column;align-items:stretch}
+ .broker-farmer-page #overview-pane .bf-allocation-numbers{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}
+ .broker-farmer-page .detail-tabs .nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .broker-farmer-page #overview-pane .bf-intro-icon{width:42px;height:42px;font-size:18px}
+ .broker-farmer-page #overview-pane .bf-identity-card{padding:16px}
+ .broker-farmer-page #overview-pane .bf-identity-avatar{width:48px;height:48px;font-size:21px}
+ .broker-farmer-page #overview-pane .bf-contact-grid{grid-template-columns:1fr}
+ .broker-farmer-page #overview-pane .bf-contact-item.full{grid-column:auto}
+ .broker-farmer-page #overview-pane .bf-panel-header{flex-wrap:wrap}
+ .broker-farmer-page #overview-pane .bf-panel-heading h3{font-size:16px}
+ .broker-farmer-page #overview-pane .bf-land-metrics{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .broker-farmer-page #overview-pane .bf-land-metric{min-width:0}
+ .broker-farmer-page #overview-pane .bf-deed-strip{flex-wrap:wrap}
+ .broker-farmer-page #overview-pane .bf-deed-btn{width:100%}
+ .broker-farmer-page #overview-pane .bf-date-card{padding:16px;min-height:0}
+ .broker-farmer-page #overview-pane .bf-allocation-numbers{grid-template-columns:1fr}
+ .broker-farmer-page #overview-pane .bf-allocation-numbers>div{display:flex;justify-content:space-between;gap:10px;align-items:center}
+ .broker-farmer-page .detail-tabs .nav-link{font-size:12px}
+}
+
+/* V8: Report cards collapse/expand by clicking the whole header. */
+.broker-farmer-page #monitoring-pane .broker-problem-head {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    appearance: none;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-head[aria-expanded="true"] {
+    border-bottom: 1px solid #edf2f7;
+    background: #fffdf7;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-head-right {
+    margin-left: auto;
+}
+.broker-farmer-page #monitoring-pane .broker-collapse-arrow {
+    flex: none;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-card > .collapse .broker-problem-body {
+    border-top: 0;
+}
+@media (max-width: 650px) {
+    .broker-farmer-page #monitoring-pane .broker-problem-head {
+        gap: 8px;
+    }
+    .broker-farmer-page #monitoring-pane .broker-problem-head-left {
+        min-width: 0;
+        flex: 1;
+    }
+}
+
+/* =========================================================
+   V11 — Match current farmer registered-cycle V20
+   Source: broker approved-farmer CSS supplied 2026-10-18
+========================================================= */
+
+/* Land summary: Option B, one compact card without an area conversion */
+.broker-farmer-page #overview-pane .bf-land-metrics.bf-land-summary-b {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: min(100%, 285px);
+    display: block;
+}
+.broker-farmer-page #overview-pane .bf-area-summary {
+    min-width: 0;
+    padding: 13px 17px;
+    border: 1px solid #b7e8c4;
+    border-radius: 12px;
+    background: #ecfdf3;
+}
+.broker-farmer-page #overview-pane .bf-area-summary-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 800;
+}
+.broker-farmer-page #overview-pane .bf-area-summary-label i {
+    color: #15803d;
+    font-size: 15px;
+}
+.broker-farmer-page #overview-pane .bf-area-summary-total {
+    display: block;
+    margin: 2px 0;
+    color: #166534;
+    font-size: clamp(16px, 1.6vw, 20px);
+    font-weight: 950;
+    line-height: 1.5;
+    white-space: normal;
+}
+.broker-farmer-page #overview-pane .bf-area-summary-plots {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+}
+.broker-farmer-page #overview-pane .bf-area-summary-plots strong {
+    color: #166534;
+    font-weight: 900;
+}
+
+/* Date-range cards: two clear phases */
+.broker-farmer-page #overview-pane .bf-period-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-card {
+    min-width: 0;
+    min-height: 136px;
+}
+.broker-farmer-page #overview-pane .bf-date-main {
+    min-width: 0;
+    flex: 1;
+}
+.broker-farmer-page #overview-pane .bf-date-range {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 7px;
+    row-gap: 0;
+    margin: 4px 0 5px;
+    font-size: clamp(16px, 1.65vw, 20px) !important;
+    line-height: 1.55;
+}
+.broker-farmer-page #overview-pane .bf-date-range .bf-range-divider {
+    display: inline;
+    color: #64748b;
+    font-size: 18px;
+}
+.broker-farmer-page #overview-pane .bf-date-main > span {
+    font-size: 13px;
+    font-weight: 800;
+    color: #475569;
+}
+.broker-farmer-page #overview-pane .bf-date-main > small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Unified table for current production input and approved requisitions */
+.broker-farmer-page #performance-pane .bf-unified-cost-section .section-heading > div:nth-child(2) {
+    min-width: 0;
+}
+.broker-farmer-page #performance-pane .bf-unified-cost-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+.broker-farmer-page #performance-pane .bf-unified-cost-table th {
+    padding: 13px 14px;
+    background: #f7faf8;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 850;
+}
+.broker-farmer-page #performance-pane .bf-unified-cost-table td {
+    padding: 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #eef2f1;
+}
+.broker-farmer-page #performance-pane .bf-unified-cost-table .bf-num {
+    text-align: right;
+    white-space: nowrap;
+}
+.broker-farmer-page #performance-pane .bf-cost-name,
+.broker-farmer-page #performance-pane .bf-date-cell time {
+    display: block;
+    font-size: 14px;
+    font-weight: 850;
+    color: #0f172a;
+}
+.broker-farmer-page #performance-pane .bf-cost-kind,
+.broker-farmer-page #performance-pane .bf-date-cell small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: #64748b;
+}
+.broker-farmer-page #performance-pane .bf-cost-kind.initial { color: #15803d; }
+.broker-farmer-page #performance-pane .bf-cost-kind.additional { color: #c2410c; }
+.broker-farmer-page #performance-pane .bf-cost-money { color: #15803d; font-weight: 950; }
+.broker-farmer-page #performance-pane .bf-date-unavailable { color: #c2410c; font-size: 12px; }
+.broker-farmer-page #performance-pane .bf-cost-grand-total {
+    margin-top: 14px;
+    padding: 16px 19px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border: 1px solid #f4d88d;
+    border-radius: 12px;
+    background: #fffaeb;
+    color: #92400e;
+    font-size: 14px;
+    font-weight: 850;
+}
+.broker-farmer-page #performance-pane .bf-cost-grand-total strong {
+    font-size: 23px;
+    font-weight: 950;
+}
+
+/* Enlarge purchase modal typography, without changing form fields or JS */
+.broker-farmer-page #purchaseModal .modal-dialog {
+    width: min(92vw, 720px);
+    max-width: 720px;
+}
+.broker-farmer-page #purchaseModal .purchase-modal-header h4,
+.broker-farmer-page #purchaseModal .purchase-modal-card h4 {
+    font-size: 26px !important;
+    line-height: 1.35;
+    font-weight: 900;
+}
+.broker-farmer-page #purchaseModal .modal-badge-mini {
+    font-size: 13px;
+}
+.broker-farmer-page #purchaseModal .modal-subtext {
+    font-size: 16px;
+}
+.broker-farmer-page #purchaseModal .context-item {
+    padding: 14px 16px;
+}
+.broker-farmer-page #purchaseModal .context-item span {
+    font-size: 15px;
+}
+.broker-farmer-page #purchaseModal .context-item strong {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+.broker-farmer-page #purchaseModal .purchase-form-group label {
+    font-size: 18px;
+}
+.broker-farmer-page #purchaseModal .purchase-input {
+    min-height: 56px;
+    font-size: 22px;
+    padding-right: 75px;
+}
+.broker-farmer-page #purchaseModal .unit-text {
+    font-size: 16px;
+}
+.broker-farmer-page #purchaseModal .purchase-help {
+    font-size: 14px;
+}
+.broker-farmer-page #purchaseModal .purchase-calculation-card {
+    padding: 19px;
+}
+.broker-farmer-page #purchaseModal .calc-row {
+    padding: 9px 0;
+    font-size: 17px;
+}
+.broker-farmer-page #purchaseModal .calc-row strong {
+    font-size: 19px;
+}
+.broker-farmer-page #purchaseModal .calc-row.total strong {
+    font-size: 26px;
+}
+.broker-farmer-page #purchaseModal .btn-purchase-cancel,
+.broker-farmer-page #purchaseModal .btn-purchase-confirm {
+    min-height: 49px;
+    padding: 0 22px;
+    font-size: 18px;
+}
+@media (max-width: 780px) {
+    .broker-farmer-page #overview-pane .bf-land-metrics.bf-land-summary-b {
+        width: 100%;
+    }
+    .broker-farmer-page #overview-pane .bf-period-grid {
+        grid-template-columns: 1fr;
+    }
+    .broker-farmer-page #purchaseModal .purchase-context-banner {
+        grid-template-columns: 1fr;
+    }
+    .broker-farmer-page #purchaseModal .modal-body {
+        padding: 18px !important;
+    }
+    .broker-farmer-page #purchaseModal .purchase-modal-header h4 { font-size: 22px !important; }
+    .broker-farmer-page #purchaseModal .calc-row { font-size: 15px; }
+}
+
+
+/* =========================================================
+   V12 — Farmer problem reports: clear typographic hierarchy
+   Read-only existing broker replies; pending replies still editable
+   Farming schedule mirrors the farmer registered-cycle cards
+========================================================= */
+
+/* PROBLEM REPORT: headline and number emphasized */
+.broker-farmer-page #monitoring-pane .broker-problem-section .section-heading h2 {
+    font-size: 23px;
+    line-height: 1.4;
+    font-weight: 950;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-section .section-heading p {
+    font-size: 15px;
+    line-height: 1.65;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-section .section-heading .eyebrow {
+    font-size: 11.5px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-head {
+    min-height: 92px;
+    padding: 19px 20px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-number {
+    width: 50px;
+    height: 50px;
+    font-size: 19px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-title > span {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 800;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-title h3 {
+    font-size: clamp(19px, 1.6vw, 22px);
+    line-height: 1.45;
+    color: #0f172a;
+    font-weight: 950;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-meta span,
+.broker-farmer-page #monitoring-pane .broker-problem-meta time {
+    font-size: 13.5px;
+    color: #64748b;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-status {
+    font-size: 12.5px;
+    padding: 7px 12px;
+}
+.broker-farmer-page #monitoring-pane .broker-collapse-arrow {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-body {
+    padding: 21px 20px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-info {
+    min-height: 85px;
+    padding: 16px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-info-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-info span {
+    font-size: 14px;
+    line-height: 1.5;
+}
+.broker-farmer-page #monitoring-pane .broker-problem-info strong {
+    font-size: 17px;
+    line-height: 1.5;
+    margin-top: 4px;
+}
+.broker-farmer-page #monitoring-pane .broker-farmer-message {
+    padding: 17px 18px;
+}
+.broker-farmer-page #monitoring-pane .broker-farmer-message-head span {
+    font-size: 14.5px;
+}
+.broker-farmer-page #monitoring-pane .broker-farmer-message p {
+    font-size: 16px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+.broker-farmer-page #monitoring-pane .monitoring-gallery-heading span {
+    font-size: 15px;
+    font-weight: 850;
+}
+.broker-farmer-page #monitoring-pane .monitoring-gallery-heading small {
+    font-size: 13px;
+}
+.broker-farmer-page #monitoring-pane .broker-response-area {
+    padding: 19px;
+}
+.broker-farmer-page #monitoring-pane .broker-response-title h4 {
+    font-size: 19px;
+    line-height: 1.4;
+}
+.broker-farmer-page #monitoring-pane .broker-response-title span {
+    font-size: 11px;
+}
+.broker-farmer-page #monitoring-pane .broker-response-avatar {
+    width: 43px;
+    height: 43px;
+    font-size: 18px;
+}
+.broker-farmer-page #monitoring-pane .broker-response-date,
+.broker-farmer-page #monitoring-pane .broker-response-date time {
+    font-size: 13px;
+    white-space: normal;
+}
+.broker-farmer-page #monitoring-pane .broker-existing-reply {
+    padding: 16px 17px;
+}
+.broker-farmer-page #monitoring-pane .broker-existing-reply span {
+    font-size: 14px;
+    font-weight: 850;
+}
+.broker-farmer-page #monitoring-pane .broker-existing-reply p {
+    font-size: 16px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+/* New unanswered reports only */
+.broker-farmer-page #monitoring-pane .broker-reply-field label {
+    font-size: 15px;
+}
+.broker-farmer-page #monitoring-pane .broker-reply-field textarea {
+    min-height: 128px;
+    padding: 13px 15px;
+    font-size: 16px;
+}
+.broker-farmer-page #monitoring-pane .broker-reply-helper span,
+.broker-farmer-page #monitoring-pane .broker-reply-helper small {
+    font-size: 12.5px;
+}
+.broker-farmer-page #monitoring-pane .broker-reply-submit {
+    min-height: 46px;
+    padding: 9px 19px;
+    font-size: 15px;
+}
+
+/* FARMING SCHEDULE: same balanced, readable two-period design as farmer detail */
+.broker-farmer-page #overview-pane .bf-schedule-panel .bf-panel-header {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+}
+.broker-farmer-page #overview-pane .bf-schedule-panel .bf-panel-heading h3 {
+    font-size: 21px;
+}
+.broker-farmer-page #overview-pane .bf-schedule-panel .bf-panel-heading p {
+    font-size: 14px;
+}
+.broker-farmer-page #overview-pane .bf-period-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 19px 21px;
+    min-height: 128px;
+    border-radius: 13px;
+    border: 1px solid #bbf7d0;
+    background: linear-gradient(135deg,#effcf4,#ffffff);
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-card.harvest {
+    border-color: #fed7aa;
+    background: linear-gradient(135deg,#fff7ed,#ffffff);
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-icon {
+    width: 47px;
+    height: 47px;
+    font-size: 21px;
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-main > span {
+    color: #36544a;
+    font-size: 14px;
+    font-weight: 850;
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-range {
+    display: flex !important;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 3px 0;
+    font-size: clamp(20px, 2vw, 24px) !important;
+    line-height: 1.45;
+    font-weight: 900;
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-card.plant .bf-date-range {
+    color: #14532d;
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-card.harvest .bf-date-range {
+    color: #9a3412;
+}
+.broker-farmer-page #overview-pane .bf-period-grid .bf-date-main > small {
+    font-size: 13px;
+    color: #526477;
+}
+@media (max-width: 760px) {
+    .broker-farmer-page #overview-pane .bf-period-grid {
+        grid-template-columns: 1fr;
+    }
+    .broker-farmer-page #overview-pane .bf-period-grid .bf-date-card {
+        padding: 16px;
+        min-height: 111px;
+    }
+    .broker-farmer-page #monitoring-pane .broker-problem-head {
+        padding: 15px;
+    }
+    .broker-farmer-page #monitoring-pane .broker-problem-title h3 {
+        font-size: 19px;
+    }
+    .broker-farmer-page #monitoring-pane .broker-problem-head-right {
+        gap: 6px;
+    }
+    .broker-farmer-page #monitoring-pane .broker-problem-status {
+        display: inline-flex;
+        font-size: 11.5px;
+    }
+    .broker-farmer-page #monitoring-pane .broker-problem-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =======================================================
+   BROKER FARMER HISTORY DETAIL — ARCHIVE OVERRIDES
+   The rest of this file is an exact copy of the approved-detail CSS,
+   so the 4 tabs and all component styles remain 1:1.
+   ======================================================= */
+body.broker-history-detail-page .bh-archive-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 13px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+body.broker-history-detail-page .bh-archive-pill i { color: #64748b; }
+body.broker-history-detail-page .header-action-group { flex-wrap: wrap; justify-content: flex-end; }
+@media(max-width:720px){
+ body.broker-history-detail-page .bh-archive-pill { font-size: 11px; min-height: 36px; }
+}
+
+
+/* ==========================================
+   BROKER FARMER HISTORY
+   COMPACT FARMLAND DESIGN
+========================================== */
+
+/* รายการแปลง */
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+/* การ์ดแต่ละแปลง */
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 18px;
+    min-width: 0;
+    padding: 17px 19px;
+
+    background: #ffffff;
+    border: 1px solid #dce9df;
+    border-radius: 14px;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-item:hover {
+    border-color: #a7d9b7;
+    box-shadow: 0 5px 16px rgba(22, 101, 52, .06);
+}
+
+/* ==========================================
+   LAND INFORMATION
+========================================== */
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 49px;
+    height: 49px;
+    flex: 0 0 49px;
+
+    background: #eaf9ee;
+    color: #15803d;
+
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-details {
+    min-width: 0;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-title {
+    display: block;
+    margin-bottom: 4px;
+
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.4;
+}
+
+/* ขนาดพื้นที่ */
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-size {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+
+    gap: 3px 10px;
+    line-height: 1.65;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-size > span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-land-size > b {
+    color: #166534;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+/* ==========================================
+   DOCUMENT BUTTON
+========================================== */
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-deed-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+    flex-shrink: 0;
+
+    min-height: 43px;
+    padding: 10px 17px;
+
+    border: 1px solid #15803d;
+    border-radius: 10px;
+
+    background: #15803d;
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        box-shadow .2s ease;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-deed-btn:hover {
+    background: #166534;
+    border-color: #166534;
+
+    box-shadow: 0 5px 14px rgba(21, 128, 61, .18);
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-deed-btn:focus-visible {
+    outline: 3px solid #86efac;
+    outline-offset: 3px;
+}
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-deed-btn i {
+    font-size: 13px;
+}
+
+/* ไม่มีรูปเอกสาร */
+
+.broker-history-detail-page #overview-pane
+.bf-history-compact-deed-unavailable {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    flex-shrink: 0;
+
+    min-height: 40px;
+    padding: 9px 13px;
+
+    border-radius: 10px;
+
+    background: #f1f5f9;
+    color: #64748b;
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 700px) {
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-item {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 14px;
+        padding: 15px;
+    }
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-title {
+        font-size: 18px;
+    }
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-size > b {
+        font-size: 15px;
+    }
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-deed-btn,
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-deed-unavailable {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-main {
+        align-items: flex-start;
+        gap: 11px;
+    }
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-icon {
+        width: 43px;
+        height: 43px;
+        flex-basis: 43px;
+        font-size: 17px;
+    }
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-title {
+        font-size: 17px;
+    }
+
+    .broker-history-detail-page #overview-pane
+    .bf-history-compact-land-size > b {
+        font-size: 14px;
+    }
+}

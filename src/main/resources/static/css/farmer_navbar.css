@@ -1,0 +1,440 @@
+/* ================================
+   FARMER NAVBAR 
+================================ */
+
+.farmer-navbar {
+    width: 100%;
+    min-height: 72px;
+    padding: 0 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+
+    overflow: visible;
+
+    background: #16a34a;
+    border-bottom: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 4px 18px rgba(15,61,36,.18);
+
+    font-family: "Noto Sans Thai", sans-serif;
+}
+
+.farmer-navbar * {
+    box-sizing: border-box;
+}
+
+/* LOGO */
+
+.farmer-navbar .farmer-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: white;
+    text-decoration: none;
+
+    flex-shrink: 0;
+}
+
+.farmer-navbar .farmer-nav-logo {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.2);
+
+    color: white;
+    font-size: 20px;
+}
+
+.farmer-navbar .farmer-nav-brand-text strong {
+    display: block;
+    color: white;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+.farmer-navbar .farmer-nav-brand-text span {
+    display: block;
+    color: #dcfce7;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* MENU (ปรับขนาดฟอนต์ให้ใหญ่ขึ้นเล็กน้อยจาก 13px เป็น 14.5px) */
+
+.farmer-navbar .farmer-nav-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    flex: 1;
+}
+
+.farmer-navbar .farmer-nav-menu li {
+    list-style: none;
+}
+
+.farmer-navbar .farmer-nav-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 11px 18px;
+    border-radius: 12px;
+
+    color: rgba(255,255,255,.9);
+    background: transparent;
+
+    font-size: 14.5px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: .2s;
+}
+
+.farmer-navbar .farmer-nav-menu a:hover {
+    background: rgba(255,255,255,.18);
+    color: white;
+}
+
+.farmer-navbar .farmer-nav-menu a.active {
+    background: white;
+    color: #166534;
+
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+/* RIGHT SECTION */
+
+.farmer-navbar .farmer-nav-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+
+    flex-shrink: 0;
+}
+
+/* NOTIFICATION */
+
+.farmer-notification-wrapper {
+    position: relative;
+}
+
+.farmer-notification-button {
+    width: 43px;
+    height: 43px;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 12px;
+
+    background: rgba(255,255,255,.15);
+    color: white;
+
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.farmer-notification-button:hover {
+    background: rgba(255,255,255,.25);
+}
+
+.farmer-notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50px;
+    border: 2px solid #16a34a;
+
+    background: #ef4444;
+    color: white;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+/* DROPDOWN */
+
+.farmer-notification-dropdown {
+    display: none;
+
+    position: absolute;
+    top: 54px;
+    right: 0;
+
+    width: 370px;
+    max-width: calc(100vw - 24px);
+
+    overflow: hidden;
+
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+
+    box-shadow: 0 18px 45px rgba(15,23,42,.22);
+
+    z-index: 3000;
+}
+
+.farmer-notification-dropdown.show {
+    display: block;
+}
+
+.farmer-notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 16px 20px;
+
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.farmer-notification-header h3 {
+    margin: 0;
+
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.farmer-notification-header p {
+    margin: 3px 0 0;
+
+    color: #64748b;
+    font-size: 11px;
+}
+
+.farmer-notification-header-icon {
+    color: #16a34a;
+    font-size: 19px;
+}
+
+/* NOTIFICATION LIST */
+
+.farmer-notification-list {
+    max-height: 390px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.farmer-notification-item {
+    display: grid;
+    grid-template-columns: 38px minmax(0,1fr) 8px;
+    align-items: start;
+    gap: 11px;
+
+    padding: 14px 16px;
+
+    background: white;
+    border-bottom: 1px solid #f1f5f9;
+
+    text-decoration: none;
+}
+
+.farmer-notification-item:hover {
+    background: #f8fafc;
+}
+
+.farmer-notification-item.unread {
+    background: #f0fdf4;
+}
+
+.farmer-notification-item-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    background: white;
+    font-size: 17px;
+}
+
+.notification-green { color: #16a34a; }
+.notification-red { color: #ef4444; }
+.notification-blue { color: #2563eb; }
+.notification-orange { color: #f97316; }
+
+.farmer-notification-content {
+    min-width: 0;
+}
+
+.farmer-notification-content strong {
+    display: block;
+
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.farmer-notification-content p {
+    margin: 4px 0;
+
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.farmer-notification-time {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.farmer-unread-dot {
+    width: 8px;
+    height: 8px;
+    margin-top: 5px;
+
+    border-radius: 50%;
+    background: #f97316;
+}
+
+.farmer-notification-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    padding: 35px 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.farmer-notification-empty-icon {
+    color: #94a3b8;
+    font-size: 28px;
+}
+
+/* USER PROFILE */
+
+.farmer-user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 5px 13px 5px 6px;
+
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 30px;
+
+    background: rgba(255,255,255,.15);
+}
+
+.farmer-user-avatar {
+    width: 37px;
+    height: 37px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: white;
+    color: #166534;
+
+    text-decoration: none;
+}
+
+.farmer-user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.farmer-user-name {
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.farmer-logout {
+    color: #fecaca;
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.farmer-logout:hover {
+    color: white;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+    .farmer-navbar {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+    }
+
+    .farmer-nav-menu {
+        order: 3;
+        width: 100%;
+        flex-basis: 100% !important;
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .farmer-navbar {
+        padding: 10px 14px;
+    }
+
+    .farmer-nav-brand-text span,
+    .farmer-user-info {
+        display: none;
+    }
+
+    .farmer-nav-menu a {
+        padding: 9px 14px !important;
+        font-size: 12px !important;
+    }
+
+    .farmer-notification-dropdown {
+        position: fixed;
+        top: 72px;
+        right: 12px;
+    }
+}

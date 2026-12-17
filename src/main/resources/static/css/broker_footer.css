@@ -1,0 +1,242 @@
+/* =========================================================
+   BROKER FOOTER
+   ใช้โครงสร้างเดียวกับ Farmer Footer
+========================================================= */
+
+.broker-footer {
+    width: 100%;
+    margin-top: auto;
+
+    padding: 20px 30px 14px;
+
+    background: #09131f;
+    color: #ffffff;
+
+    font-family: "Noto Sans Thai", sans-serif;
+
+    border-top: 1px solid #1e293b;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   PAGE FLEX LAYOUT
+========================================================= */
+
+body.broker-page {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    margin: 0;
+}
+
+body.broker-page .page,
+body.broker-page .broker-page-content {
+    flex: 1 0 auto;
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.broker-footer-content {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    flex-wrap: wrap;
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.broker-footer-brand {
+    max-width: 440px;
+}
+
+
+.broker-footer-brand h3 {
+    margin: 0 0 4px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+
+.broker-footer-brand h3 i {
+    color: #60a5fa;
+
+    font-size: 14px;
+}
+
+
+.broker-footer-brand p {
+    margin: 0;
+
+    color: #94a3b8;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   LINKS
+========================================================= */
+
+.broker-footer-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 6px;
+
+    flex-wrap: wrap;
+}
+
+
+.broker-footer-links a {
+    min-height: 30px;
+
+    padding: 0 10px;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    border-radius: 7px;
+
+    color: #cbd5e1;
+
+    background: transparent;
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+
+.broker-footer-links a i {
+    color: #93c5fd;
+
+    font-size: 10px;
+}
+
+
+.broker-footer-links a:hover {
+    background: rgba(255,255,255,0.08);
+
+    color: #ffffff;
+}
+
+
+.broker-footer-links a:hover i {
+    color: #60a5fa;
+}
+
+
+/* =========================================================
+   BOTTOM
+========================================================= */
+
+.broker-footer-bottom {
+    width: min(1180px, 100%);
+
+    margin: 14px auto 0;
+
+    padding-top: 10px;
+
+    border-top: 1px solid #1e293b;
+
+    color: #64748b;
+
+    text-align: center;
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 800px) {
+
+    .broker-footer {
+        padding: 16px 20px 12px;
+    }
+
+    .broker-footer-content {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 14px;
+    }
+
+    .broker-footer-links {
+        width: 100%;
+
+        justify-content: flex-start;
+    }
+
+}
+
+
+@media (max-width: 520px) {
+
+    .broker-footer {
+        padding: 16px 16px 12px;
+    }
+
+    .broker-footer-brand h3 {
+        font-size: 14px;
+    }
+
+    .broker-footer-brand p {
+        font-size: 10px;
+    }
+
+    .broker-footer-links {
+        width: 100%;
+
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        gap: 6px;
+    }
+
+    .broker-footer-links a {
+        width: 100%;
+
+        justify-content: flex-start;
+
+        padding: 0 9px;
+
+        background: rgba(255,255,255,0.04);
+    }
+
+}
