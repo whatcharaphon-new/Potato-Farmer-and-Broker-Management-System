@@ -1,235 +1,332 @@
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:"Noto Sans Thai",sans-serif;
+:root {
+    --primary-green: #1b633e;
+    --primary-green-light: #22c55e;
+    --potato-gold: #f59e0b;
+    --warm-orange: #ea580c;
+    --warm-orange-hover: #c2410c;
+    --dark-slate: #0f172a;
+    --text-muted: #64748b;
+    --input-border: #e2e8f0;
 }
 
-body{
-    background:linear-gradient(135deg,#ecfdf5,#f8fafc);
-    min-height:100vh;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Noto Sans Thai", sans-serif;
 }
 
-.register-page{
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:40px 20px;
+body {
+    min-height: 100vh;
+    color: var(--dark-slate);
 }
 
-.register-card{
-    width:100%;
-    max-width:850px;
-    background:white;
-    border-radius:24px;
-    padding:38px;
-    box-shadow:0 20px 45px rgba(15,23,42,.12);
-    border:1px solid #e5e7eb;
+.register-wrapper {
+    min-height: 100vh;
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=1600&q=80') center center/cover no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 20px;
 }
 
-.header-box{
-    text-align:center;
-    margin-bottom:32px;
+.background-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(15, 61, 36, 0.9) 0%, rgba(27, 99, 62, 0.8) 45%, rgba(234, 88, 12, 0.65) 100%);
+    z-index: 1;
 }
 
-.icon-circle{
-    width:72px;
-    height:72px;
-    background:#16a34a;
-    color:white;
-    border-radius:20px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin:0 auto 18px;
-    font-size:34px;
-    box-shadow:0 10px 25px rgba(22,163,74,.25);
+.back-home-btn {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 18px;
+    border-radius: 30px;
+    transition: 0.25s ease;
+    z-index: 10;
 }
 
-.header-box h1{
-    font-size:34px;
-    font-weight:900;
-    color:#0f172a;
-    margin-bottom:8px;
+.back-home-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    color: white;
+    transform: translateX(-3px);
 }
 
-.header-box p{
-    color:#64748b;
-    font-size:16px;
+/* Glass Card */
+.register-glass-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 540px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    border-radius: 24px;
+    padding: 36px 36px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.6);
 }
 
-.form-group{
-    margin-bottom:20px;
+.brand-header {
+    text-align: center;
+    margin-bottom: 20px;
 }
 
-label{
-    font-weight:700;
-    color:#0f172a;
-    margin-bottom:8px;
+.icon-circle {
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #22c55e, #1b633e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 26px;
+    color: white;
+    box-shadow: 0 6px 16px rgba(34, 197, 94, 0.35);
 }
 
-label span{
-    color:#dc2626;
+.brand-badge {
+    display: inline-block;
+    background: #dcfce7;
+    color: var(--primary-green);
+    border: 1px solid #86efac;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
 }
 
-.form-control{
-    height:50px;
-    border-radius:12px;
-    border:1px solid #d1d5db;
-    padding:0 15px;
-    font-size:15px;
-    transition:.2s;
+.brand-header h1 {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--dark-slate);
+    margin-bottom: 4px;
 }
 
-.address-box{
-    height:auto;
-    padding-top:12px;
-    resize:none;
+.brand-header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
 }
 
-.form-control::placeholder{
-    color:#94a3b8;
+/* Avatar Upload */
+.profile-upload-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
 }
 
-.form-control:focus{
-    border-color:#16a34a;
-    box-shadow:0 0 0 4px rgba(22,163,74,.12);
+.avatar-wrapper {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
 }
 
-.form-control:invalid{
-    border-color:#fca5a5;
-    background:#fff7f7;
+.avatar-wrapper img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid white;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    background: white;
 }
 
-.form-control:valid{
-    border-color:#bbf7d0;
-    background:#ffffff;
+.upload-btn-floating {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 26px;
+    height: 26px;
+    background: var(--warm-orange);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.35);
+    transition: 0.2s;
 }
 
-.form-group small{
-    display:block;
-    margin-top:7px;
-    color:#64748b;
-    font-size:13px;
-    line-height:1.5;
+.upload-btn-floating:hover {
+    background: var(--warm-orange-hover);
+    transform: scale(1.1);
 }
 
-.password-group{
-    position:relative;
+.avatar-wrapper input[type="file"] {
+    display: none;
 }
 
-.password-group .form-control{
-    padding-right:52px;
+.upload-meta strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--dark-slate);
 }
 
-.show-btn{
-    position:absolute;
-    right:10px;
-    top:50%;
-    transform:translateY(-50%);
-    width:36px;
-    height:36px;
-    border:none;
-    background:#ecfdf5;
-    color:#16a34a;
-    border-radius:10px;
-    cursor:pointer;
+.upload-meta small {
+    color: var(--text-muted);
+    font-size: 12px;
 }
 
-.show-btn:hover{
-    background:#dcfce7;
+/* Error Alert */
+.alert-custom-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
 }
 
-.alert-error{
-    background:#fef2f2;
-    color:#b91c1c;
-    border:1px solid #fecaca;
-    padding:13px 16px;
-    border-radius:12px;
-    margin-bottom:18px;
-    font-weight:600;
+/* Form Inputs */
+.form-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 4px;
 }
 
-.alert-error i{
-    margin-right:6px;
+.required {
+    color: #ef4444;
 }
 
-.btn-register{
-    width:100%;
-    height:54px;
-    border:none;
-    border-radius:14px;
-    background:#16a34a;
-    color:white;
-    font-size:17px;
-    font-weight:800;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    transition:.2s;
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.profile-upload-box{
-    text-align:center;
-    margin-bottom:25px;
-    padding:20px;
-    background:#f8fafc;
-    border:1px dashed #cbd5e1;
-    border-radius:16px;
+.field-icon {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    font-size: 14px;
+    z-index: 2;
 }
 
-.preview-circle{
-    width:110px;
-    height:110px;
-    border-radius:50%;
-    overflow:hidden;
-    margin:0 auto 15px;
-    border:4px solid #dcfce7;
-    background:#ecfdf5;
+.textarea-icon {
+    top: 12px;
 }
 
-.preview-circle img{
-    width:100%;
-    height:100%;
-    object-fit:cover;
+.custom-input {
+    height: 44px;
+    border-radius: 10px;
+    border: 1.5px solid var(--input-border);
+    padding: 0 14px 0 38px;
+    font-size: 13.5px;
+    background: #ffffff;
+    transition: 0.2s ease;
 }
 
-.upload-label{
-    display:block;
-    font-weight:800;
-    margin-bottom:10px;
+.custom-input:focus {
+    border-color: var(--primary-green-light);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
 }
 
-.btn-register:hover{
-    background:#15803d;
-    transform:translateY(-1px);
-    box-shadow:0 10px 20px rgba(22,163,74,.25);
+.address-box {
+    height: auto;
+    padding-top: 8px;
+    resize: none;
 }
 
-.login-link{
-    text-align:center;
-    margin-top:24px;
-    color:#64748b;
+.toggle-password-btn {
+    position: absolute;
+    right: 6px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.login-link a{
-    color:#16a34a;
-    font-weight:800;
-    text-decoration:none;
+/* Submit Button */
+.btn-register-submit {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1b633e 0%, #22c55e 100%);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 16px rgba(27, 99, 62, 0.25);
+    transition: 0.25s ease;
+    cursor: pointer;
+    margin-top: 5px;
 }
 
-.login-link a:hover{
-    text-decoration:underline;
+.btn-register-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(27, 99, 62, 0.35);
 }
 
-@media(max-width:768px){
-    .register-card{
-        padding:26px;
+/* Prompt Link */
+.login-prompt {
+    text-align: center;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.login-prompt a {
+    color: var(--warm-orange);
+    font-weight: 800;
+    text-decoration: none;
+    margin-left: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.login-prompt a:hover {
+    color: var(--warm-orange-hover);
+    text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+    .register-glass-card {
+        padding: 28px 20px;
     }
-
-    .header-box h1{
-        font-size:28px;
+    .back-home-btn {
+        top: 16px;
+        left: 16px;
     }
 }

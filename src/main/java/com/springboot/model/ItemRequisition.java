@@ -15,22 +15,7 @@ public class ItemRequisition {
     @Column(length = 10)
     private int requisitionId;
 
-    public String getBrokerRemark() {
-		return brokerRemark;
-	}
-
-	public void setBrokerRemark(String brokerRemark) {
-		this.brokerRemark = brokerRemark;
-	}
-
-	public String getRequisitionType() {
-		return requisitionType;
-	}
-
-	public void setRequisitionType(String requisitionType) {
-		this.requisitionType = requisitionType;
-	}
-
+  
 	@Column(length = 20, nullable = false)
     private String status;
 
@@ -54,7 +39,16 @@ public class ItemRequisition {
         fetch = FetchType.LAZY
     )
     private List<ItemRequisitionDetail> details = new ArrayList<>();
-
+    
+    @OneToMany(
+            mappedBy = "requisition",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
+    private List<ItemRequisitionImage> images =
+            new ArrayList<>();
+    
     public ItemRequisition() {
     }
 
@@ -119,4 +113,49 @@ public class ItemRequisition {
         details.remove(detail);
         detail.setItemRequisition(null);
     }
+    
+    public String getBrokerRemark() {
+  		return brokerRemark;
+  	}
+
+  	public void setBrokerRemark(String brokerRemark) {
+  		this.brokerRemark = brokerRemark;
+  	}
+
+  	public String getRequisitionType() {
+  		return requisitionType;
+  	}
+
+  	public void setRequisitionType(String requisitionType) {
+  		this.requisitionType = requisitionType;
+  	}
+  	
+  	public List<ItemRequisitionImage> getImages() {
+  	    return images;
+  	}
+
+
+  	public void setImages(
+  	        List<ItemRequisitionImage> images) {
+
+  	    this.images = images;
+  	}
+
+
+  	public void addImage(
+  	        ItemRequisitionImage image) {
+
+  	    images.add(image);
+
+  	    image.setRequisition(this);
+  	}
+
+
+  	public void removeImage(
+  	        ItemRequisitionImage image) {
+
+  	    images.remove(image);
+
+  	    image.setRequisition(null);
+  	}
 }

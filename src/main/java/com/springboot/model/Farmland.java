@@ -2,7 +2,8 @@ package com.springboot.model;
 
 import java.math.BigDecimal;
 import java.util.List;
-
+import java.time.LocalDateTime;
+import org.hibernate.annotations.CreationTimestamp;
 import jakarta.persistence.*;
 
 @Entity
@@ -42,7 +43,15 @@ public class Farmland {
 	@Column(length = 255)
 	private String titleDeedBackImagePath;
 
+	
+	@CreationTimestamp
+	@Column(name = "created_at", updatable = false)
+	private LocalDateTime createdAt;
 
+	public LocalDateTime getCreatedAt() {
+	    return createdAt;
+	}
+	
 	@ManyToOne
 	@JoinColumn(name = "farmer_id", nullable = false)
     private Farmer farmer;

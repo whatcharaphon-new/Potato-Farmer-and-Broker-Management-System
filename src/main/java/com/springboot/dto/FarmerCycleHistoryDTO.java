@@ -29,6 +29,33 @@ public class FarmerCycleHistoryDTO {
     private BigDecimal totalRevenue = BigDecimal.ZERO;
     private BigDecimal totalCost = BigDecimal.ZERO;
     private BigDecimal netIncome = BigDecimal.ZERO;
+    private BigDecimal totalGrossQuantity;
+    private BigDecimal totalWasteQuantity;
+    public BigDecimal getTotalGrossQuantity() {
+		return totalGrossQuantity;
+	}
+
+	public void setTotalGrossQuantity(BigDecimal totalGrossQuantity) {
+		this.totalGrossQuantity = totalGrossQuantity;
+	}
+
+	public BigDecimal getTotalWasteQuantity() {
+		return totalWasteQuantity;
+	}
+
+	public void setTotalWasteQuantity(BigDecimal totalWasteQuantity) {
+		this.totalWasteQuantity = totalWasteQuantity;
+	}
+
+	public BigDecimal getTotalNetQuantity() {
+		return totalNetQuantity;
+	}
+
+	public void setTotalNetQuantity(BigDecimal totalNetQuantity) {
+		this.totalNetQuantity = totalNetQuantity;
+	}
+
+	private BigDecimal totalNetQuantity;
 
     public FarmerCycleHistoryDTO() {
     }

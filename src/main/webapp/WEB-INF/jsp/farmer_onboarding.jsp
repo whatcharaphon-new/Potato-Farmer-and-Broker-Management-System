@@ -12,56 +12,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_onboarding.css">
-
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_navbar.css">
 <link rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
 <body>
-<nav class="navbar">
+<jsp:include
+    page="/WEB-INF/jsp/fragments/farmer_navbar.jsp">
 
-    <div class="logo-section">
-        <i class="fa-solid fa-seedling"></i>
-        <span>Potato Farmer</span>
-    </div>
+    <jsp:param
+        name="activePage"
+        value="home"/>
 
-    <ul class="menu">
-        <li>
-            <a href="${pageContext.request.contextPath}/farmer/home" >
-                <i class="fa-solid fa-house"></i>
-                หน้าแรก
-            </a>
-        </li>
-
-        <li>
-            <a href="${pageContext.request.contextPath}/farmer/cycles">
-                <i class="fa-solid fa-calendar-days"></i>
-                รอบเพาะปลูก
-            </a>
-        </li>
-
-        <li>
-            <a href="${pageContext.request.contextPath}/farmer/registered-cycles">
-                <i class="fa-solid fa-clipboard-check"></i>
-                รอบที่ลงทะเบียน
-            </a>
-        </li>
-    </ul>
-
-    <div class="user-section">
-        <div class="user-avatar">
-             <a href="${pageContext.request.contextPath}/farmer/profile">            
-               <i class="fa-solid fa-user"></i>
-             </a>
-        </div>
-
-        <div class="user-info">
-            <span>${firstname} ${lastname}</span>
-            <a href="${pageContext.request.contextPath}/logout">ออกจากระบบ</a>
-        </div>
-    </div>
-
-</nav>
+</jsp:include>
 <div class="onboarding-page">
 
     <div class="onboarding-card">

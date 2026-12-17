@@ -28,6 +28,12 @@ public class FarmlandService {
     public Optional<Farmland> findById(int landId) {
         return farmlandRepository.findById(landId);
     }
+    
+
+	public List<Farmland> findByRegisterId(int registerId) {
+	    return farmlandRepository.findByCycleRegistersRegisterId(registerId);
+	}
+
 
     public List<Farmland> findByFarmerId(int farmerId) {
         return farmlandRepository.findByFarmerFarmerId(farmerId);

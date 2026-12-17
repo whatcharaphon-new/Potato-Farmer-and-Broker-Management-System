@@ -3,9 +3,12 @@ package com.springboot.service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +27,9 @@ public class CycleRegisterService {
 
     @Autowired
     private FarmlandRepository farmlandRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Autowired
     private InitialAllocationService initialAllocationService;
@@ -156,26 +162,131 @@ public class CycleRegisterService {
 
         return registers.get(0);
     }
-
+    
+    
+    
     @Transactional
-    public CycleRegister reviewRegistration(
-            int registerId,
-            String status) {
+    public void reviewRegistration(int registerId, String status, String brokerRemark) {
 
+        CycleRegister register = cycleRegisterRepository.findById(registerId)
+                .orElseThrow(() -> new IllegalArgumentException("ไม่พบข้อมูลการลงทะเบียน"));
+
+        if ("APPROVED".equalsIgnoreCase(register.getRegStatus())) {
+            throw new IllegalArgumentException("การลงทะเบียนนี้ได้รับอนุมัติแล้ว");
+        }
+
+        if ("REJECTED".equalsIgnoreCase(register.getRegStatus())) {
+            throw new IllegalArgumentException("การลงทะเบียนนี้ถูกปฏิเสธแล้ว");
+        }
+
+        List<Farmland> lands = farmlandRepository.findByCycleRegistersRegisterId(registerId);
+
+        if (lands == null || lands.isEmpty()) {
+            throw new IllegalArgumentException("ไม่พบพื้นที่ที่ลงทะเบียน");
+        }
+
+        Farmer farmer = lands.get(0).getFarmer();
+
+        if (farmer == null) {
+            throw new IllegalArgumentException("ไม่พบข้อมูลเกษตรกร");
+        }
+
+    
         if ("APPROVED".equalsIgnoreCase(status)) {
-            return approveRegister(registerId);
+
+            CropCycle cycle = register.getCycle();
+
+            if (cycle == null) {
+                throw new IllegalArgumentException("ไม่พบข้อมูลรอบการเพาะปลูก");
+            }
+
+            if (cycle.getPlantDate() == null || cycle.getHarvestDate() == null) {
+                throw new IllegalArgumentException("รอบเพาะปลูกยังไม่ได้กำหนดวันปลูกหรือวันเก็บเกี่ยว");
+            }
+
+            register.setRegStatus("APPROVED");
+            register.setApprovedDate(LocalDate.now());
+
+            register.setBrokerRemark(null);
+
+            assignSchedule(register);
+
+            CycleRegister savedRegister = cycleRegisterRepository.save(register);
+
+           
+            initialAllocationService.createInitialAllocation(savedRegister, lands);
+
+            farmerNotificationService.create(
+                    farmer,
+                    "อนุมัติการลงทะเบียนแล้ว",
+                    "การลงทะเบียนรอบ " + cycle.getCycleName() + " ได้รับอนุมัติแล้ว "
+                            + "ระบบได้กำหนดวันปลูก วันเก็บเกี่ยว "
+                            + "และจัดสรรหัวพันธุ์กับปุ๋ยให้เรียบร้อยแล้ว",
+                    "REGISTRATION_APPROVED",
+                    "/farmer/registered-cycle/detail/" + cycle.getCyleId()
+            );
+
+            return;
         }
 
+      
         if ("REJECTED".equalsIgnoreCase(status)) {
-            return rejectRegister(registerId);
+
+            if (brokerRemark == null || brokerRemark.trim().isEmpty()) {
+                throw new IllegalArgumentException("กรุณาระบุเหตุผลที่ไม่อนุมัติ");
+            }
+
+            register.setRegStatus("REJECTED");
+            register.setBrokerRemark(brokerRemark.trim());
+
+            register.setApprovedDate(null);
+            register.setScheduledPlantDate(null);
+            register.setScheduledHarvestDate(null);
+
+            cycleRegisterRepository.save(register);
+
+            farmerNotificationService.create(
+                    farmer,
+                    "ไม่อนุมัติการลงทะเบียน",
+                    "การลงทะเบียนรอบ " + register.getCycle().getCycleName()
+                            + " ไม่ผ่านการอนุมัติ เนื่องจาก " + brokerRemark.trim(),
+                    "REGISTRATION_REJECTED",
+                    "/farmer/registered-cycle/detail/" + register.getCycle().getCyleId()
+            );
+
+            return;
         }
 
-        throw new IllegalArgumentException(
-                "สถานะการพิจารณาไม่ถูกต้อง"
-        );
+        throw new IllegalArgumentException("สถานะการพิจารณาไม่ถูกต้อง");
     }
+    
+    
+    
+    private void assignSchedule(CycleRegister register) {
 
+        CropCycle cycle = register.getCycle();
 
+        if (cycle == null) {
+            throw new IllegalArgumentException("ไม่พบข้อมูลรอบการเพาะปลูก");
+        }
+
+        if (cycle.getPlantDate() == null || cycle.getHarvestDate() == null) {
+            throw new IllegalArgumentException("รอบเพาะปลูกยังไม่ได้กำหนดวันปลูกหรือวันเก็บเกี่ยว");
+        }
+
+        LocalDate scheduledPlantDate = findAvailablePlantDate(cycle);
+
+        long growingDays = ChronoUnit.DAYS.between(
+                cycle.getPlantDate(),
+                cycle.getHarvestDate()
+        );
+
+        LocalDate scheduledHarvestDate = scheduledPlantDate.plusDays(growingDays);
+
+        register.setScheduledPlantDate(scheduledPlantDate);
+        register.setScheduledHarvestDate(scheduledHarvestDate);
+    }
+    
     @Transactional
     public CycleRegister approveRegister(int registerId) {
 
@@ -423,5 +534,37 @@ public class CycleRegisterService {
                         registerId,
                         farmerId
                 );
+    }
+    
+    @Transactional(readOnly = true)
+    public List<CycleRegister> findByCycleIdAndStatus(
+            int cycleId,
+            String status) {
+
+        return cycleRegisterRepository
+                .findByCycleIdAndStatus(
+                        cycleId,
+                        status
+                );
+    }
+
+
+    @Transactional(readOnly = true)
+    public boolean isTitleDeedUsedInCycle(int cycleId, String titleDeedNo) {
+        if (titleDeedNo == null || titleDeedNo.isBlank()) {
+            return false;
+        }
+        String normalized = titleDeedNo.replaceAll("\\s+", "")
+                .toLowerCase(Locale.ROOT);
+        Long count = entityManager.createQuery("""
+                SELECT COUNT(DISTINCT land.landId)
+                FROM Farmland land JOIN land.cycleRegisters cycleReg
+                WHERE cycleReg.cycle.cyleId = :cycleId
+                  AND LOWER(REPLACE(TRIM(land.titleDeedNo), ' ', '')) = :titleDeedNo
+                """, Long.class)
+                .setParameter("cycleId", cycleId)
+                .setParameter("titleDeedNo", normalized)
+                .getSingleResult();
+        return count > 0;
     }
 }

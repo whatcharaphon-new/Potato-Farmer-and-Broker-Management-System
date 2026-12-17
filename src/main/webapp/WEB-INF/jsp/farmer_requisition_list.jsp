@@ -26,60 +26,22 @@
 
 <link rel="stylesheet"
       href="${pageContext.request.contextPath}/css/farmer_requisition.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_navbar.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_footer.css?v=1">
+
+<script src="${pageContext.request.contextPath}/js/farmer_navbar.js"> </script>   
+
 </head>
 
-<body>
-<nav class="navbar">
+<body class="farmer-page">
+<jsp:include
+    page="/WEB-INF/jsp/fragments/farmer_navbar.jsp">
 
-    <div class="logo-section">
-        <i class="fa-solid fa-seedling"></i>
-        <span>Potato Farmer</span>
-    </div>
+    <jsp:param
+        name="activePage"
+        value="requisition"/>
 
-    <ul class="menu">
-        <li>
-            <a href="${pageContext.request.contextPath}/farmer/home" >
-                <i class="fa-solid fa-house"></i>
-                หน้าแรก
-            </a>
-        </li>
-
-        <li>
-            <a href="${pageContext.request.contextPath}/farmer/cycles">
-                <i class="fa-solid fa-calendar-days"></i>
-                รอบเพาะปลูก
-            </a>
-        </li>
-
-        <li>
-            <a href="${pageContext.request.contextPath}/farmer/registered-cycles">
-                <i class="fa-solid fa-clipboard-check"></i>
-                รอบที่ลงทะเบียน
-            </a>
-        </li>
-        
-        <li>
-	    <a href="${pageContext.request.contextPath}/farmer/requisitions" class="active">
-		        <i class="fa-solid fa-file-circle-plus"></i>
-		        ใบเบิก
-	    </a>
-</li>
-    </ul>
-
-    <div class="user-section">
-        <div class="user-avatar">
-             <a href="${pageContext.request.contextPath}/farmer/profile">            
-               <i class="fa-solid fa-user"></i>
-             </a>
-        </div>
-
-        <div class="user-info">
-            <span>${firstname} ${lastname}</span>
-            <a href="${pageContext.request.contextPath}/logout">ออกจากระบบ</a>
-        </div>
-    </div>
-
-</nav>
+</jsp:include>
 
 <main class="page">
 
@@ -372,6 +334,7 @@
     </section>
 
 </main>
+<jsp:include page="/WEB-INF/jsp/fragments/farmer_footer.jsp"/>
 
 </body>
 </html>

@@ -2,22 +2,30 @@ package com.springboot.controller;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import javax.management.Notification;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,39 +35,66 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.springboot.dto.BrokerRequisitionListDTO;
+import com.springboot.dto.CropMonitoringForm;
 import com.springboot.dto.FarmerCycleHistoryDTO;
 import com.springboot.dto.FarmerCycleHistoryDetailDTO;
 import com.springboot.dto.FarmlandDTO;
+import com.springboot.dto.PurchaseOrderForm;
 import com.springboot.dto.RegisterCycleDTO;
 import com.springboot.dto.RegisterLandForm;
+import com.springboot.dto.RequisitionDetailFormDTO;
 import com.springboot.dto.RequisitionFormDTO;
+import com.springboot.dto.SaleForm;
 import com.springboot.model.Broker;
 import com.springboot.model.CropCycle;
+import com.springboot.model.CropMonitoring;
 import com.springboot.model.CycleRegister;
 import com.springboot.model.Farmer;
+import com.springboot.model.FarmerNotification;
 import com.springboot.model.Farmland;
 import com.springboot.model.ItemRequisition;
+import com.springboot.model.ItemRequisitionImage;
+import com.springboot.model.PurchaseOrder;
+import com.springboot.model.Sale;
+import com.springboot.repository.FarmerNotificationRepository;
 import com.springboot.repository.ItemRequisitionRepository;
+import com.springboot.repository.PurchaseOrderRepository;
+import com.springboot.service.BrokerPerformanceDashboardService;
 import com.springboot.service.BrokerRequisitionService;
 import com.springboot.service.BrokerService;
 import com.springboot.service.CropCycleService;
+import com.springboot.service.CropMonitoringService;
 import com.springboot.service.CycleRegisterService;
 import com.springboot.service.FarmerCycleHistoryDetailService;
 import com.springboot.service.FarmerCycleHistoryService;
 import com.springboot.service.FarmerService;
 import com.springboot.service.FarmlandService;
+import com.springboot.service.ItemRequisitionImageService;
 import com.springboot.service.ItemRequisitionService;
+import com.springboot.service.PurchaseOrderService;
+import com.springboot.service.SaleService;
+import com.springboot.dto.BrokerCyclePerformanceDTO;
+
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.transaction.Transactional;
 
 
 @Controller
 public class PotatoWebController{
 	 @Autowired
      private FarmerService farmerService;
+	 
+
+	@Autowired
+	private PurchaseOrderRepository purchaseOrderRepository;
+
+	 @Autowired
+	 private ItemRequisitionImageService itemRequisitionImageService;
 	 
 	 @Autowired
 	 private BrokerService brokerService;
@@ -86,7 +121,19 @@ public class PotatoWebController{
 	 
 	 @Autowired
 	 private BrokerRequisitionService brokerRequisitionService;
-
+	 
+	 @Autowired
+	 private CropMonitoringService cropMonitoringService;
+	 
+	 @Autowired
+	 private  PurchaseOrderService purchaseOrderService;
+	 
+	 @Autowired
+	 private BrokerPerformanceDashboardService brokerPerformanceDashboardService;
+	 
+	 @Autowired
+	 private SaleService saleService;
+	 
 	 
 	   @GetMapping("/broker/login")
 	   public String showBrokerLogin() {
@@ -193,6 +240,7 @@ public class PotatoWebController{
 	   }
 	   
 	   @GetMapping("/broker/cycle/detail/{cycleId}")
+	   @Transactional
 	   public ModelAndView brokerCycleDetail(
 	           @PathVariable("cycleId") int cycleId,
 	           HttpSession session) {
@@ -201,85 +249,425 @@ public class PotatoWebController{
 	           return new ModelAndView("redirect:/broker/login");
 	       }
 
-	       CropCycle cycle = cropCycleService.findById(cycleId).orElseThrow();
-
-	       long registered =
-	               cycleRegisterService.countFarmersByCycleId(cycleId);
-
-	       long remaining =
-	               cycle.getMaxpeople() - registered;
-
-	       int percent = 0;
-	       if (cycle.getMaxpeople() > 0) {
-	           percent = (int) ((registered * 100) / cycle.getMaxpeople());
+	       CropCycle cycle = cropCycleService.findById(cycleId).orElse(null);
+	       if (cycle == null) {
+	           return new ModelAndView("redirect:/broker/cycles");
 	       }
 
-	       ModelAndView mav =
-	               new ModelAndView("broker_cycle_detail");
+	       long registered = cycleRegisterService.countFarmersByCycleId(cycleId);
+	       long remaining = Math.max(0, cycle.getMaxpeople() - registered);
+	       int percent = cycle.getMaxpeople() > 0
+	               ? (int) Math.round(registered * 100.0 / cycle.getMaxpeople())
+	               : 0;
+	       percent = Math.max(0, Math.min(percent, 100));
 
+	    
+	       Map<String, Map<String, Object>> costByItem = new java.util.LinkedHashMap<>();
+	       List<Map<String, Object>> purchaseDetails = new ArrayList<>();
+
+	       BigDecimal grossPurchaseValue = BigDecimal.ZERO;
+	       BigDecimal totalNetQuantity = BigDecimal.ZERO;
+	       BigDecimal totalInputAllocationCost = BigDecimal.ZERO;
+	       BigDecimal cycleInputCostTotal = BigDecimal.ZERO;
+	       BigDecimal recoveredFarmerCost = BigDecimal.ZERO;
+	       BigDecimal totalFarmerNetIncome = BigDecimal.ZERO;
+
+	       int approvedFarmerCount = 0;
+	       int performanceFarmerCount = 0;
+
+	       List<Farmer> farmersInCycle = cycleRegisterService.findFarmersByCycleId(cycleId);
+	       if (farmersInCycle == null) {
+	           farmersInCycle = new ArrayList<>();
+	       }
+
+	       for (Farmer farmer : farmersInCycle) {
+	           if (farmer == null) continue;
+
+	           List<CycleRegister> registers =
+	                   cycleRegisterService.findByCycleIdAndFarmerId(cycleId, farmer.getFarmerId());
+	           if (registers == null) continue;
+
+	           String farmerFullName = farmer.getFirstname() + " " + farmer.getLastname();
+
+	           for (CycleRegister register : registers) {
+	               if (register == null || !"APPROVED".equalsIgnoreCase(register.getRegStatus())) {
+	                   continue;
+	               }
+	               approvedFarmerCount++;
+	               BigDecimal registerCost = BigDecimal.ZERO;
+
+	               /* Initial allocation: status need not equal APPROVED.
+	                * Registration approval is already verified above.
+	                * This is consistent with the farmer detail page. */
+	               ItemRequisition initial = itemRequisitionRepository
+	                       .findByRegisterIdAndTypeWithDetails(
+	                               register.getRegisterId(), "INITIAL_ALLOCATION")
+	                       .orElse(null);
+
+	               if (initial != null && initial.getDetails() != null) {
+	                   for (var detail : initial.getDetails()) {
+	                       if (detail == null || detail.getItem() == null) continue;
+	                       String itemType = String.valueOf(detail.getItem().getItemType());
+	                       if (!"SEED".equalsIgnoreCase(itemType)
+	                               && !"FERTILIZER".equalsIgnoreCase(itemType)) {
+	                           continue;
+	                       }
+
+	                       BigDecimal amount = detail.getTotalPrice() == null
+	                               ? BigDecimal.ZERO : detail.getTotalPrice();
+	                       registerCost = registerCost.add(amount);
+	                       totalInputAllocationCost = totalInputAllocationCost.add(amount);
+
+	                       // Sum all farmers' allocations of the same item in this cycle.
+	                       String itemId = String.valueOf(detail.getItem().getItemId());
+	                       String unit = String.valueOf(detail.getItem().getUnit());
+	                       String itemKey = "INITIAL|" + itemId + "|" + unit;
+	                       Map<String, Object> row = costByItem.get(itemKey);
+	                       if (row == null) {
+	                           row = new java.util.LinkedHashMap<>();
+	                           row.put("costGroup", "INITIAL");
+	                           row.put("itemName", detail.getItem().getItemName());
+	                           row.put("itemType", String.valueOf(detail.getItem().getItemType()));
+	                           row.put("unit", detail.getItem().getUnit());
+	                           row.put("qty", BigDecimal.ZERO);
+	                           row.put("unitPrice", BigDecimal.ZERO);
+	                           row.put("totalAmount", BigDecimal.ZERO);
+	                           row.put("distributionCount", 0);
+	                           costByItem.put(itemKey, row);
+	                       }
+	                       Object rawQty = detail.getQty();
+	                       BigDecimal itemQty = rawQty == null
+	                               ? BigDecimal.ZERO : new BigDecimal(rawQty.toString());
+	                       BigDecimal newQty = ((BigDecimal) row.get("qty")).add(itemQty);
+	                       BigDecimal newAmount = ((BigDecimal) row.get("totalAmount")).add(amount);
+	                       row.put("qty", newQty);
+	                       row.put("totalAmount", newAmount);
+	                       row.put("distributionCount", ((Integer) row.get("distributionCount")) + 1);
+	                       // Price shown is the weighted unit average when historic prices vary.
+	                       row.put("unitPrice", newQty.signum() > 0
+	                               ? newAmount.divide(newQty, 2, RoundingMode.HALF_UP)
+	                               : BigDecimal.ZERO);
+	                   }
+	               }
+
+	               /* Only approved additional requisitions count as expenses. */
+	               List<ItemRequisition> requisitions = itemRequisitionService
+	                       .findFarmerRequisitions(
+	                               farmer.getFarmerId(), register.getRegisterId(), null);
+	               if (requisitions != null) {
+	                   for (ItemRequisition requisition : requisitions) {
+	                       if (requisition == null
+	                               || !"APPROVED".equalsIgnoreCase(requisition.getStatus())
+	                               || "INITIAL_ALLOCATION".equalsIgnoreCase(
+	                                       String.valueOf(requisition.getRequisitionType()))
+	                               || requisition.getDetails() == null) {
+	                           continue;
+	                       }
+
+	                       for (var detail : requisition.getDetails()) {
+	                           if (detail == null || detail.getItem() == null) continue;
+	                           BigDecimal amount = detail.getTotalPrice() == null
+	                                   ? BigDecimal.ZERO : detail.getTotalPrice();
+	                           registerCost = registerCost.add(amount);
+
+	                           // Sum all farmers' allocations of the same item in this cycle.
+	                           String itemId = String.valueOf(detail.getItem().getItemId());
+	                           String unit = String.valueOf(detail.getItem().getUnit());
+	                           String itemKey = "REQUISITION|" + itemId + "|" + unit;
+	                           Map<String, Object> row = costByItem.get(itemKey);
+	                           if (row == null) {
+	                               row = new java.util.LinkedHashMap<>();
+	                               row.put("costGroup", "REQUISITION");
+	                               row.put("itemName", detail.getItem().getItemName());
+	                               row.put("itemType", String.valueOf(detail.getItem().getItemType()));
+	                               row.put("unit", detail.getItem().getUnit());
+	                               row.put("qty", BigDecimal.ZERO);
+	                               row.put("unitPrice", BigDecimal.ZERO);
+	                               row.put("totalAmount", BigDecimal.ZERO);
+	                               row.put("distributionCount", 0);
+	                               costByItem.put(itemKey, row);
+	                           }
+	                           Object rawQty = detail.getQty();
+	                           BigDecimal itemQty = rawQty == null
+	                                   ? BigDecimal.ZERO : new BigDecimal(rawQty.toString());
+	                           BigDecimal newQty = ((BigDecimal) row.get("qty")).add(itemQty);
+	                           BigDecimal newAmount = ((BigDecimal) row.get("totalAmount")).add(amount);
+	                           row.put("qty", newQty);
+	                           row.put("totalAmount", newAmount);
+	                           row.put("distributionCount", ((Integer) row.get("distributionCount")) + 1);
+	                           // Price shown is the weighted unit average when historic prices vary.
+	                           row.put("unitPrice", newQty.signum() > 0
+	                                   ? newAmount.divide(newQty, 2, RoundingMode.HALF_UP)
+	                                   : BigDecimal.ZERO);
+	                       }
+	                   }
+	               }
+
+	               cycleInputCostTotal = cycleInputCostTotal.add(registerCost);
+
+	               List<PurchaseOrder> purchases = purchaseOrderRepository
+	                       .findByCycleRegisterIdOrderByPurchaseDateAsc(register.getRegisterId());
+	               if (purchases == null || purchases.isEmpty()) continue;
+
+	               performanceFarmerCount++;
+	               // An input cost is applied to the first purchase only for each registration.
+	               boolean firstPurchase = true;
+	               for (PurchaseOrder purchase : purchases) {
+	                   if (purchase == null) continue;
+
+	                   BigDecimal paid = purchase.getTotalPrice() == null
+	                           ? BigDecimal.ZERO : purchase.getTotalPrice();
+	                   BigDecimal netQty = purchase.getNetQuantity() == null
+	                           ? BigDecimal.ZERO : purchase.getNetQuantity();
+	                   BigDecimal costForRow = firstPurchase ? registerCost : BigDecimal.ZERO;
+	                   if (firstPurchase) {
+	                       recoveredFarmerCost = recoveredFarmerCost.add(registerCost);
+	                   }
+	                   firstPurchase = false;
+
+	                   grossPurchaseValue = grossPurchaseValue.add(paid);
+	                   totalNetQuantity = totalNetQuantity.add(netQty);
+
+	                   Map<String, Object> row = new HashMap<>();
+	                   row.put("purchaseDate", purchase.getPurchaseDate());
+	                   row.put("farmerName", farmerFullName);
+	                   row.put("quantity", purchase.getQuantity());
+	                   row.put("wasteQuantity", purchase.getWasteQuantity());
+	                   row.put("netQuantity", netQty);
+	                   row.put("unitPrice", cycle.getPurchasePrice());
+	                   row.put("totalPrice", paid);
+	                   row.put("farmerInputCost", costForRow);
+	                   BigDecimal farmerNetIncome = paid.subtract(costForRow);
+	                   totalFarmerNetIncome = totalFarmerNetIncome.add(farmerNetIncome);
+	                   row.put("farmerNetIncome", farmerNetIncome);
+	                   purchaseDetails.add(row);
+	               }
+	           }
+	       }
+
+	       // The table now contains ONE row per item per source for the whole cycle.
+	       List<Map<String, Object>> cycleCostRows =
+	               new ArrayList<>(costByItem.values());
+
+	       grossPurchaseValue = grossPurchaseValue.setScale(2, RoundingMode.HALF_UP);
+	       recoveredFarmerCost = recoveredFarmerCost.setScale(2, RoundingMode.HALF_UP);
+	       totalInputAllocationCost = totalInputAllocationCost.setScale(2, RoundingMode.HALF_UP);
+	       cycleInputCostTotal = cycleInputCostTotal.setScale(2, RoundingMode.HALF_UP);
+	       totalNetQuantity = totalNetQuantity.setScale(2, RoundingMode.HALF_UP);
+
+	       /* The JSP only needs these 3 performance fields. Use a Map instead
+	        * of depending on another DTO builder/service that may not exist. */
+	       Map<String, Object> performance = new HashMap<>();
+	       performance.put("approvedFarmerCount", approvedFarmerCount);
+	       performance.put("performanceFarmerCount", performanceFarmerCount);
+	       performance.put("totalNetQuantity", totalNetQuantity);
+
+	       boolean hasPerformance = performanceFarmerCount > 0;
+	       boolean purchaseComplete = approvedFarmerCount > 0
+	               && performanceFarmerCount >= approvedFarmerCount;
+
+	       BigDecimal brokerPurchaseCost = grossPurchaseValue;
+	       // This equals the sum of the 'farmerNetIncome' column displayed below.
+	       // Do not subtract each farmer's input cost a second time.
+	       BigDecimal farmerCashPayment =
+	               totalFarmerNetIncome.setScale(2, RoundingMode.HALF_UP);
+	       BigDecimal brokerInventoryCost = grossPurchaseValue;
+	       // Business rule chosen for this screen:
+	       // profit cost = SUM of the 'farmerNetIncome' column ONLY.
+	       // Farmer net income has already subtracted seed/fertilizer/chemical costs.
+	       // Do NOT add those input costs back into this profit calculation.
+	       // The input-cost table is informational and is not added to fullBrokerCost.
+	       BigDecimal fullBrokerCost = totalFarmerNetIncome
+	               .setScale(2, RoundingMode.HALF_UP);
+
+	       BigDecimal suggestedSalePrice = cycle.getPurchasePrice() == null
+	               ? BigDecimal.ZERO
+	               : cycle.getPurchasePrice().multiply(new BigDecimal("1.15"))
+	                       .setScale(2, RoundingMode.HALF_UP);
+	       BigDecimal estimatedSaleRevenue = totalNetQuantity
+	               .multiply(suggestedSalePrice)
+	               .setScale(2, RoundingMode.HALF_UP);
+	       BigDecimal estimatedBrokerProfit = estimatedSaleRevenue
+	               .subtract(fullBrokerCost)
+	               .setScale(2, RoundingMode.HALF_UP);
+	       BigDecimal estimatedBrokerMargin = estimatedSaleRevenue.signum() > 0
+	               ? estimatedBrokerProfit.divide(estimatedSaleRevenue, 4, RoundingMode.HALF_UP)
+	                       .multiply(new BigDecimal("100"))
+	                       .setScale(2, RoundingMode.HALF_UP)
+	               : BigDecimal.ZERO;
+
+	       Sale sale = saleService.findByCycleId(cycleId).orElse(null);
+	       boolean alreadySold = sale != null;
+	       boolean canSell = "CLOSE".equalsIgnoreCase(cycle.getStatus())
+	               && purchaseComplete
+	               && totalNetQuantity.signum() > 0
+	               && !alreadySold;
+
+	       BigDecimal actualSaleRevenue = sale != null && sale.getRevenue() != null
+	               ? sale.getRevenue().setScale(2, RoundingMode.HALF_UP)
+	               : BigDecimal.ZERO;
+	       BigDecimal actualBrokerProfit = sale != null
+	               ? actualSaleRevenue.subtract(fullBrokerCost)
+	                       .setScale(2, RoundingMode.HALF_UP)
+	               : BigDecimal.ZERO;
+	       BigDecimal actualBrokerMargin = sale != null && actualSaleRevenue.signum() > 0
+	               ? actualBrokerProfit.divide(actualSaleRevenue, 4, RoundingMode.HALF_UP)
+	                       .multiply(new BigDecimal("100"))
+	                       .setScale(2, RoundingMode.HALF_UP)
+	               : BigDecimal.ZERO;
+
+	       ModelAndView mav = new ModelAndView("broker_cycle_detail");
 	       mav.addObject("cycle", cycle);
 	       mav.addObject("registered", registered);
 	       mav.addObject("remaining", remaining);
 	       mav.addObject("percent", percent);
-
+	       mav.addObject("performance", performance);
+	       mav.addObject("hasPerformance", hasPerformance);
+	       mav.addObject("purchaseComplete", purchaseComplete);
+	       mav.addObject("grossPurchaseValue", grossPurchaseValue);
+	       mav.addObject("brokerPurchaseCost", brokerPurchaseCost);
+	       mav.addObject("recoveredFarmerCost", recoveredFarmerCost);
+	       mav.addObject("farmerCashPayment", farmerCashPayment);
+	       mav.addObject("totalFarmerNetIncome", totalFarmerNetIncome.setScale(2, RoundingMode.HALF_UP));
+	       mav.addObject("brokerInventoryCost", brokerInventoryCost);
+	       mav.addObject("totalInputAllocationCost", totalInputAllocationCost);
+	       mav.addObject("suggestedSalePrice", suggestedSalePrice);
+	       mav.addObject("estimatedSaleRevenue", estimatedSaleRevenue);
+	       mav.addObject("estimatedBrokerProfit", estimatedBrokerProfit);
+	       mav.addObject("estimatedBrokerMargin", estimatedBrokerMargin);
+	       mav.addObject("sale", sale);
+	       mav.addObject("alreadySold", alreadySold);
+	       mav.addObject("canSell", canSell);
+	       mav.addObject("actualSaleRevenue", actualSaleRevenue);
+	       mav.addObject("actualBrokerProfit", actualBrokerProfit);
+	       mav.addObject("actualBrokerMargin", actualBrokerMargin);
+	       mav.addObject("purchaseDetails", purchaseDetails);
+	       mav.addObject("cycleCostRows", cycleCostRows);
+	       mav.addObject("cycleInputCostTotal", cycleInputCostTotal);
+	       mav.addObject("fullBrokerCost", fullBrokerCost);
 	       return mav;
 	   }
+
 	   
-	   @GetMapping("/broker/cycle/add")
-	   public ModelAndView showAddCyclePage() {
-	       ModelAndView mav = new ModelAndView("broker_add_cycle");
-	       mav.addObject("cycle", new CropCycle());
 
-	       return mav;
-	   }
-	   
-	   @PostMapping("/broker/cycle/save")
-	   public ModelAndView saveCycle( @ModelAttribute("cycle") CropCycle cycle){
-	       ModelAndView mav = new ModelAndView("broker_add_cycle");
-	       try {
-	           if(cycle.getCycleName() == null ||
-	              cycle.getCycleName().trim().isEmpty()){
+		@GetMapping("/broker/cycle/add")
+		public ModelAndView showAddCyclePage() {
+		
+		    ModelAndView mav = new ModelAndView("broker_add_cycle");
+		    mav.addObject("cycle", new CropCycle());
+		
+		    return mav;
+		}
+		
+		@PostMapping("/broker/cycle/save")
+		public ModelAndView saveCycle(
+		        @ModelAttribute("cycle") CropCycle cycle,
+		        BindingResult bindingResult) {
+		
+		    ModelAndView mav = new ModelAndView("broker_add_cycle");
+		
+		    // สำคัญ: ส่งข้อมูลที่กรอกกลับไปยัง JSP เสมอ
+		    mav.addObject("cycle", cycle);
+		
+		    try {
+		
+		        if (bindingResult.hasErrors()) {
+		            mav.addObject("error",
+		                "ข้อมูลบางช่องไม่ถูกต้อง กรุณาตรวจสอบรูปแบบวันที่และตัวเลข");
+		            return mav;
+		        }
+		
+		        if (cycle.getCycleName() == null
+		                || cycle.getCycleName().trim().isEmpty()) {
+		
+		            mav.addObject("error", "กรุณากรอกชื่อรอบเพาะปลูก");
+		            return mav;
+		        }
+		
+		        cycle.setCycleName(cycle.getCycleName().trim());
+		
+		        if (cycle.getPurchasePrice() == null) {
+		            mav.addObject("error", "กรุณากรอกราคารับซื้อผลผลิต");
+		            return mav;
+		        }
+		
+		        if (cycle.getMaxpeople() <= 0) {
+		            mav.addObject("error",
+		                "จำนวนเกษตรกรที่เปิดรับต้องมากกว่า 0");
+		            return mav;
+		        }
+		
+		        if (cycle.getOpenRegDate() == null
+		                || cycle.getEndRegDate() == null
+		                || cycle.getPlantDate() == null
+		                || cycle.getHarvestDate() == null) {
+		
+		            mav.addObject("error", "กรุณาเลือกวันที่ให้ครบทั้ง 4 ช่อง");
+		            return mav;
+		        }
+		
+		        LocalDate today = LocalDate.now(
+		            ZoneId.of("Asia/Bangkok")
+		        );
+		
+		        if (cycle.getOpenRegDate().isBefore(today)
+		                || cycle.getEndRegDate().isBefore(today)
+		                || cycle.getPlantDate().isBefore(today)
+		                || cycle.getHarvestDate().isBefore(today)) {
+		
+		            mav.addObject("error",
+		                "ไม่สามารถกำหนดวันที่ย้อนหลังได้");
+		            return mav;
+		        }
+		
+		        if (cycle.getEndRegDate().isBefore(
+		                cycle.getOpenRegDate())) {
+		
+		            mav.addObject("error",
+		                "วันปิดลงทะเบียนต้องไม่ก่อนวันเปิดลงทะเบียน");
+		            return mav;
+		        }
+		
+		        if (cycle.getPlantDate().isBefore(
+		                cycle.getEndRegDate())) {
+		
+		            mav.addObject("error",
+		                "วันเริ่มปลูกต้องไม่ก่อนวันปิดลงทะเบียน");
+		            return mav;
+		        }
+		
+		        if (cycle.getHarvestDate().isBefore(
+		                cycle.getPlantDate())) {
+		
+		            mav.addObject("error",
+		                "วันเก็บเกี่ยวต้องไม่ก่อนวันเริ่มปลูก");
+		            return mav;
+		        }
+		
+		        cycle.setCyleId(0);
+		        cycle.setStatus("OPEN");
+		
+		        CropCycle saved = cropCycleService.save(cycle);
+		
+		        System.out.println(
+		            "CREATE CYCLE SUCCESS ID = " + saved.getCyleId()
+		        );
+		
+		        return new ModelAndView("redirect:/broker/cycles");
+		
+		    } catch (Exception e) {
+		
+		        System.err.println("CREATE CYCLE FAILED");
+		        e.printStackTrace();
+		
+		        mav.addObject("error",
+		            "ไม่สามารถบันทึกรอบเพาะปลูกได้ "
+		            + "กรุณาตรวจสอบข้อมูลแล้วลองอีกครั้ง");
+		
+		        return mav;
+		    }
+		}
 
-	               mav.addObject("error","กรุณากรอกชื่อรอบ");
-	               return mav;
-	           }
-
-	           if(cycle.getPurchasePrice() == null){
-	               mav.addObject("error","กรุณากรอกราคารับซื้อ");
-	               return mav;
-	           }
-
-	           if(cycle.getMaxpeople() <= 0){
-	               mav.addObject("error","จำนวนเกษตรกรต้องมากกว่า 0");
-	               return mav;
-	           }
-	           
-	           if(cycle.getEndRegDate().isBefore(cycle.getOpenRegDate())){
-	               mav.addObject("error","วันปิดลงทะเบียนต้องมากกว่าวันเปิด");
-	               return mav;
-	           }
-
-	           if(cycle.getPlantDate().isBefore(cycle.getEndRegDate())){
-	               mav.addObject("error","วันปลูกต้องอยู่หลังวันปิดลงทะเบียน");
-	               return mav;
-	           }
-
-	           if(cycle.getHarvestDate().isBefore(cycle.getPlantDate())){
-	               mav.addObject("error","วันเก็บเกี่ยวต้องอยู่หลังวันปลูก");
-	               return mav;
-	           }
-
-	           cycle.setStatus("OPEN");
-	           cropCycleService.save(cycle);
-	           return new ModelAndView("redirect:/broker/cycles");
-
-	       }
-	       catch(Exception e){
-	           e.printStackTrace();
-	           mav.addObject("error","เกิดข้อผิดพลาดในการบันทึกข้อมูล");
-	           return mav;
-	       }
-	   }
 	   
 	   @GetMapping("/broker/cycle/edit/{cycleId}")	
 	   public ModelAndView showEditCyclePage(
@@ -299,29 +687,55 @@ public class PotatoWebController{
 	   }
 	   
 	   @GetMapping("/broker/cycle/{cycleId}/farmers")
-	   public ModelAndView registeredFarmers(
+	   public ModelAndView cycleFarmers(
 	           @PathVariable("cycleId") int cycleId,
-	           @RequestParam(required = false) String success,
+	           @RequestParam(name = "tab", required = false, defaultValue = "pending") String tab,
+	           @RequestParam(name = "success", required = false) String success,
 	           HttpSession session) {
 
-	       if(session.getAttribute("brokerId") == null){
+	       if (session.getAttribute("brokerId") == null) {
 	           return new ModelAndView("redirect:/broker/login");
 	       }
 
-	       CropCycle cycle =
-	               cropCycleService.findById(cycleId).orElseThrow();
 
-	       List<Farmer> farmers =
-	               cycleRegisterService.findFarmersByCycleIdAndStatus(
-	                       cycleId,
-	                       "PENDING");
+	       CropCycle cycle = cropCycleService.findById(cycleId).orElse(null);
+	       if (cycle == null) {
+	           return new ModelAndView("redirect:/broker/cycles");
+	       }
 
-	       ModelAndView mav =
-	               new ModelAndView("broker_registered_farmer");
+	
+	       List<Farmer> pendingFarmers = cycleRegisterService.findFarmersByCycleIdAndStatus(cycleId, "PENDING");
+	       List<Farmer> approvedFarmers = cycleRegisterService.findFarmersByCycleIdAndStatus(cycleId, "APPROVED");
+
+	  
+	       if (pendingFarmers == null) {
+	           pendingFarmers = new ArrayList<>();
+	       }
+	       if (approvedFarmers == null) {
+	           approvedFarmers = new ArrayList<>();
+	       }
+
+	  
+	       int pendingCount = pendingFarmers.size();
+	       int approvedCount = approvedFarmers.size();
+	       int totalFarmerCount = pendingCount + approvedCount;
+
+	       int remainingQuota = Math.max(0, cycle.getMaxpeople() - approvedCount);
+
+	 
+	       String activeTab = "approved".equalsIgnoreCase(tab) ? "approved" : "pending";
+
+	    
+	       ModelAndView mav = new ModelAndView("broker_cycle_farmers");
 
 	       mav.addObject("cycle", cycle);
-	       mav.addObject("farmers", farmers);
-	       mav.addObject("total", farmers.size());
+	       mav.addObject("pendingFarmers", pendingFarmers);
+	       mav.addObject("approvedFarmers", approvedFarmers);
+	       mav.addObject("pendingCount", pendingCount);
+	       mav.addObject("approvedCount", approvedCount);
+	       mav.addObject("totalFarmerCount", totalFarmerCount);
+	       mav.addObject("remainingQuota", remainingQuota);
+	       mav.addObject("activeTab", activeTab);
 	       mav.addObject("success", success);
 
 	       return mav;
@@ -341,9 +755,6 @@ public class PotatoWebController{
 
 	       CropCycle cycle = cropCycleService.findById(cycleId).orElseThrow();
 	       Farmer farmer = farmerService.findById(farmerId).orElseThrow();
-
-	       List<Farmland> lands =
-	               farmlandService.findByFarmerIdAndCycleId(farmerId, cycleId);
 
 	       CycleRegister register;
 
@@ -365,6 +776,16 @@ public class PotatoWebController{
 	           register = registers.get(0);
 	       }
 
+	       boolean ownerMatches = register.getCycle() != null
+	               && register.getCycle().getCyleId() == cycleId
+	               && cycleRegisterService.findByCycleIdAndFarmerId(cycleId, farmerId)
+	                       .stream().anyMatch(r -> r.getRegisterId() == register.getRegisterId());
+	       if (!ownerMatches) {
+	           return new ModelAndView("redirect:/broker/cycle/" + cycleId + "/farmers");
+	       }
+
+	       List<Farmland> lands = farmlandService.findByRegisterId(register.getRegisterId());
+
 	       ModelAndView mav =
 	               new ModelAndView("broker_registered_farmer_detail");
 
@@ -379,49 +800,54 @@ public class PotatoWebController{
 	   }
 	   
 	   @PostMapping("/broker/register/update-status")
-	   public ModelAndView updateRegistrationStatus(
+	   public ModelAndView updateRegisterStatus(
 	           @RequestParam("registerId") int registerId,
-	           @RequestParam("cycleId") int cycleId,
-	           @RequestParam("farmerId") int farmerId,
-	           @RequestParam("status") String status,
-	           HttpSession session) {
-	       if (session.getAttribute("brokerId") == null) {
-	           return new ModelAndView("redirect:/broker/login");
+	           @RequestParam("cycleId")int cycleId,
+	           @RequestParam("farmerId")
+	           int farmerId,@RequestParam("status")
+	           String status,@RequestParam(name = "brokerRemark",required = false)
+	           String brokerRemark,HttpSession session) {
+	       if(session.getAttribute("brokerId") == null){
+	           return new ModelAndView(
+	               "redirect:/broker/login"
+	           );
 	       }
 	       try {
-	           cycleRegisterService.reviewRegistration(
+	           cycleRegisterService
+	               .reviewRegistration(
 	                   registerId,
-	                   status
-	           );
+	                   status,
+	                   brokerRemark
+	               );
 
-	           String success =
-	                   "APPROVED".equalsIgnoreCase(status)
-	                           ? "approved"
-	                           : "rejected";
+	           String success;
 
+	           if("APPROVED".equalsIgnoreCase(status)){
+
+	               success = "approved";
+
+	           }else{
+
+	               success = "rejected";
+	           }
 	           return new ModelAndView(
-	                   "redirect:/broker/cycle/"
-	                           + cycleId
-	                           + "/farmers?success="
-	                           + success
+	               "redirect:/broker/cycle/"
+	               + cycleId
+	               + "/farmer/"
+	               + farmerId
+	               + "?success="
+	               + success
 	           );
 
 	       } catch (IllegalArgumentException e) {
 
-	           ModelAndView mav =
-	                   new ModelAndView(
-	                           "redirect:/broker/cycle/"
-	                                   + cycleId
-	                                   + "/farmer/"
-	                                   + farmerId
+	           return new ModelAndView(
+	               "redirect:/broker/cycle/"
+	               + cycleId
+	               + "/farmer/"
+	               + farmerId
+	               + "?success=error"
 	           );
-
-	           mav.addObject(
-	                   "error",
-	                   e.getMessage()
-	           );
-
-	           return mav;
 	       }
 	   }
 	   
@@ -444,24 +870,54 @@ public class PotatoWebController{
 	   }
 	   
 	   @GetMapping("/farmer/home")
-	    public ModelAndView showFarmerHome(HttpSession session) {
-	        if(session.getAttribute("farmerId") == null) {
-	            return new ModelAndView("redirect:/");
-	        }
+	   public ModelAndView farmerHome(
+	           @RequestParam(required = false) String keyword,
+	           HttpSession session) {
+	       Integer farmerId = (Integer) session.getAttribute("farmerId");
+	       if (farmerId == null) {
+	           return new ModelAndView("redirect:/");
+	       }
+	       Farmer farmer = farmerService.findById(farmerId).orElseThrow();
+	       List<CropCycle> cycles;
 
-	        ModelAndView mav = new ModelAndView("farmer_home");
-	        Integer farmerId = (Integer) session.getAttribute("farmerId");
-	        Farmer farmer = farmerService.findById(farmerId).orElse(null);
-	        mav.addObject("farmer", farmer);
-	        
-	        return mav;
-	    }
-	   
-	   @RequestMapping(value = "/logout", method = RequestMethod.GET)
-	 		public  String doLogout(HttpSession session) {
-	 			session.removeAttribute("userName");
-	 			session.setMaxInactiveInterval(0);
-	 			return "redirect:/";	
+	       if (keyword != null&& !keyword.trim().isEmpty()) {
+	           cycles = cropCycleService.searchOpenCycles(
+	        		   keyword.trim()
+	        		   );
+	       } else {
+	           cycles =cropCycleService.getOpenCycles();
+	       }
+	       Map<Integer, Long> registeredCount =new HashMap<>();
+
+	       for (CropCycle cycle : cycles) {
+
+	           long count =
+	                   cycleRegisterService
+	                           .countFarmersByCycleId(
+	                                   cycle.getCyleId()
+	                           );
+
+	           registeredCount.put(
+	                   cycle.getCyleId(),
+	                   count
+	           );
+	       }
+
+	       List<CycleRegister> farmerRegisters =cycleRegisterService.findByFarmerId(farmerId);
+	       Set<Integer> registeredCycleIds =farmerRegisters.stream().map(register -> register
+	                                   .getCycle().getCyleId()).collect(Collectors.toSet()
+           );
+
+	       ModelAndView mav = new ModelAndView("farmer_home");
+	       mav.addObject("firstname",farmer.getFirstname());
+	       mav.addObject("lastname",farmer.getLastname());
+	       mav.addObject("cycles",cycles);
+	       mav.addObject("keyword",keyword);
+	       mav.addObject("registeredCount",registeredCount);
+	       mav.addObject("registeredCycleIds",registeredCycleIds);
+	       mav.addObject("ownedFarmlands", farmlandService.findByFarmerId(farmerId));
+
+	       return mav;
 	   }
 	   
 	   @PostMapping("/broker/doLogin")
@@ -510,53 +966,73 @@ public class PotatoWebController{
 	   
 		   
 	   @PostMapping("/doRegister")
-	   public ModelAndView processRegister(  @ModelAttribute("farmer") Farmer newFarmer,@RequestParam("confirmPassword") String confirmPassword,  
-			   @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
+	   public ModelAndView processRegister(
+	           @ModelAttribute("farmer") Farmer newFarmer,
+	           @RequestParam("confirmPassword") String confirmPassword,
+	           @RequestParam(value = "profileImage", required = false) MultipartFile profileImage) {
+
 	       ModelAndView mav = new ModelAndView("register_farmer");
+
+	       mav.addObject("farmer", newFarmer);
+
 	       try {
-	           String username = newFarmer.getUserName().trim();
-	           if (!username.matches("^[a-zA-Z0-9_]+$")) {mav.addObject("error","ชื่อผู้ใช้ใช้ได้เฉพาะ a-z A-Z 0-9");
+	           String username = newFarmer.getUserName() == null
+	                   ? "" : newFarmer.getUserName().trim();
+	           newFarmer.setUserName(username);
+
+	           if (!username.matches("[a-zA-Z0-9_]+")) {
+	               mav.addObject("error", "ชื่อผู้ใช้ใช้ได้เฉพาะ a-z, A-Z, 0-9 และ _");
 	               return mav;
 	           }
 
-	           if (!newFarmer.getPhoneNumber().matches("^\\d{10}$")) {mav.addObject("error","เบอร์โทรศัพท์ต้องมี 10 หลัก");
+	           String phone = newFarmer.getPhoneNumber() == null
+	                   ? "" : newFarmer.getPhoneNumber().trim();
+	           newFarmer.setPhoneNumber(phone);
+
+	           if (!phone.matches("[0-9]{10}")) {
+	               mav.addObject("error", "เบอร์โทรศัพท์ต้องมี 10 หลัก");
 	               return mav;
 	           }
 
-	           if (!newFarmer.getPassword().equals(confirmPassword)) {mav.addObject("error","รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
+	           String password = newFarmer.getPassword();
+	           if (password == null || password.length() < 6) {
+	               mav.addObject("error", "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+	               return mav;
+	           }
+
+	           if (!password.equals(confirmPassword)) {
+	               mav.addObject("error", "รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
 	               return mav;
 	           }
 
 	           if (farmerService.findByUserName(username).isPresent()) {
-	               mav.addObject("error","ชื่อผู้ใช้นี้ถูกใช้งานแล้ว");
+	               mav.addObject("error", "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว");
 	               return mav;
 	           }
-	           	
-	           try{
-	        	    if(profileImage!=null && !profileImage.isEmpty()){
-	        	        String fileName= System.currentTimeMillis()+"_"+profileImage.getOriginalFilename();
-	        	        Path uploadPath=Paths.get("src/main/resources/static/uploads/profile");
-	        	        Files.createDirectories(uploadPath);
-	        	        profileImage.transferTo(uploadPath.resolve(fileName));
-	        	        newFarmer.setProfileImagePath(fileName);
 
-	        	    }
-	        	    else{
-	        	        newFarmer.setProfileImagePath("default-profile.png");
-	        	    }
-	        	}catch(Exception e){
-	        	    e.printStackTrace();
-	        	}
-	           
+	           if (profileImage != null && !profileImage.isEmpty()) {
+	               String originalFileName = profileImage.getOriginalFilename() == null
+	                       ? "profile.png"
+	                       : Paths.get(profileImage.getOriginalFilename()).getFileName().toString();
+	               String fileName = System.currentTimeMillis() + "_" + originalFileName;
+	               Path uploadPath = Paths.get("src/main/resources/static/uploads/profile");
+	               Files.createDirectories(uploadPath);
+	               profileImage.transferTo(uploadPath.resolve(fileName));
+	               newFarmer.setProfileImagePath(fileName);
+	           } else {
+	               newFarmer.setProfileImagePath("default-profile.png");
+	           }
+
 	           newFarmer.setOnboardingCompleted(false);
 	           farmerService.save(newFarmer);
+
 	           ModelAndView success = new ModelAndView("farmer_login");
-	           success.addObject("success","สมัครสมาชิกสำเร็จ");
+	           success.addObject("success", "สมัครสมาชิกสำเร็จ");
 	           return success;
 
 	       } catch (Exception e) {
 	           e.printStackTrace();
-	           mav.addObject("error","เกิดข้อผิดพลาดในการสมัครสมาชิก");
+	           mav.addObject("error", "เกิดข้อผิดพลาดในการสมัครสมาชิก");
 	           return mav;
 	       }
 	   }
@@ -632,7 +1108,7 @@ public class PotatoWebController{
 
 	        farmerService.save(farmer);
 
-	        return new ModelAndView("redirect:/farmer/cycles");
+	        return new ModelAndView("redirect:/farmer/home");
 	    }
 	    
 	    
@@ -713,6 +1189,26 @@ public class PotatoWebController{
 
 	        return mav;
 	    }
+	    
+
+		@GetMapping("/farmer/check-title-deed")
+		@ResponseBody
+		public ResponseEntity<Map<String, Boolean>> checkTitleDeed(
+		        @RequestParam("cycleId") int cycleId,
+		        @RequestParam("titleDeedNo") String titleDeedNo,
+		        HttpSession session) {
+		
+		    if (session.getAttribute("farmerId") == null) {
+		        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		    }
+		
+		    boolean duplicate = cycleRegisterService.isTitleDeedUsedInCycle(
+		            cycleId, titleDeedNo
+		    );
+		
+		    return ResponseEntity.ok(Map.of("duplicate", duplicate));
+		}
+
 	  
 	    @PostMapping("/farmer/register-cycle-land")
 	    @ResponseBody
@@ -737,11 +1233,28 @@ public class PotatoWebController{
 	            Farmer farmer =
 	                    farmerService.findById(farmerId).orElseThrow();
 
-	            CropCycle cycle =
-	                    cropCycleService.findById(cycleId).orElseThrow();
 
-	            CycleRegister register =
-	                    cycleRegisterService.findOrCreateRegister(cycle, farmer);
+				CropCycle cycle =
+				        cropCycleService.findById(cycleId).orElseThrow();
+				
+				// ตรวจสอบว่าเลขโฉนดไม่ว่าง
+				if (titleDeedNo == null || titleDeedNo.isBlank()) {
+				    return "error";
+				}
+				
+				titleDeedNo = titleDeedNo.trim();
+				
+				// ตรวจสอบเลขโฉนดซ้ำภายในรอบเพาะปลูกเดียวกัน
+				if (cycleRegisterService.isTitleDeedUsedInCycle(
+				        cycleId, titleDeedNo)) {
+				
+				    return "duplicate_title_deed";
+				}
+				
+				// สร้างหรือดึงข้อมูลการลงทะเบียนหลังตรวจสอบแล้ว
+				CycleRegister register =
+				        cycleRegisterService.findOrCreateRegister(cycle, farmer);
+
 
 	            Path uploadPath =
 	                    Paths.get("src/main/resources/static/uploads/titledeed");
@@ -849,118 +1362,516 @@ public class PotatoWebController{
 	    
 	    
 	    @GetMapping("/broker/cycle/{cycleId}/approved-farmers")
-	    public ModelAndView approvedFarmers(
+	    public ModelAndView approvedFarmersRedirect(
 	            @PathVariable("cycleId") int cycleId,
 	            HttpSession session) {
 
-	        if(session.getAttribute("brokerId") == null){
-	            return new ModelAndView("redirect:/broker/login");
+	        if (session.getAttribute("brokerId") == null) {
+
+	            return new ModelAndView(
+	                    "redirect:/broker/login"
+	            );
 	        }
 
-	        CropCycle cycle =
-	                cropCycleService.findById(cycleId).orElseThrow();
 
-	        List<Farmer> farmers =
-	                cycleRegisterService.findFarmersByCycleIdAndStatus(
-	                        cycleId,
-	                        "APPROVED");
-
-	        ModelAndView mav =
-	                new ModelAndView("broker_approved_farmer");
-
-	        mav.addObject("cycle", cycle);
-	        mav.addObject("farmers", farmers);
-	        mav.addObject("total", farmers.size());
-
-	        return mav;
+	        return new ModelAndView(
+	                "redirect:/broker/cycle/"
+	                + cycleId
+	                + "/farmers?tab=approved"
+	        );
 	    }
 	    
 	    @GetMapping("/farmer/registered-cycle/detail/{cycleId}")
 	    public ModelAndView farmerRegisteredCycleDetail(
 	            @PathVariable("cycleId") int cycleId,
+	            @RequestParam(name = "tab", required = false, defaultValue = "overview") String tab,
+	            @RequestParam(name = "requisitionStatus", required = false) String requisitionStatus,
+	            @RequestParam(name = "monitorSuccess", required = false) Boolean monitorSuccess,
+	            @RequestParam(name = "monitorError", required = false) String monitorError,
 	            HttpSession session) {
 
-	        if(session.getAttribute("farmerId") == null) {
+	        Integer farmerId = (Integer) session.getAttribute("farmerId");
+	        if (farmerId == null) {
 	            return new ModelAndView("redirect:/");
 	        }
 
-	        Integer farmerId =
-	                (Integer) session.getAttribute("farmerId");
 
-	        CropCycle cycle =
-	                cropCycleService.findById(cycleId).orElseThrow();
+	        List<CycleRegister> registers = cycleRegisterService.findByCycleIdAndFarmerId(cycleId, farmerId);
+	        if (registers == null || registers.isEmpty()) {
+	            return new ModelAndView("redirect:/farmer/registered-cycles");
+	        }
 
-	        CycleRegister register =
-	                cycleRegisterService.findMainRegisterByCycleAndFarmer(
-	                        cycleId,
-	                        farmerId);
+	        /* ถ้ามีหลาย record ให้เลือก APPROVED ก่อน */
+	        CycleRegister register = registers.stream()
+	                .filter(r -> r != null && "APPROVED".equalsIgnoreCase(r.getRegStatus()))
+	                .findFirst()
+	                .orElse(registers.get(0));
 
-	        List<Farmland> lands =
-	                farmlandService.findByFarmerIdAndCycleId(
-	                        farmerId,
-	                        cycleId);
-	        
-	        ItemRequisition initialAllocation =
-	                itemRequisitionRepository
-	                        .findByRegisterIdAndTypeWithDetails(
-	                                register.getRegisterId(),
-	                                "INITIAL_ALLOCATION"
-	                        )
-	                        .orElse(null);
-	        
-	        	
-	        ModelAndView mav =
-	                new ModelAndView("farmer_registered_cycle_detail");
-	        
-	        mav.addObject("initialAllocation",initialAllocation);
+
+	        CropCycle cycle = register.getCycle();
+	        if (cycle == null) {
+	            return new ModelAndView("redirect:/farmer/registered-cycles");
+	        }
+
+	        int realCycleId = cycle.getCyleId();
+
+	        if (realCycleId != cycleId) {
+	            return new ModelAndView("redirect:/farmer/registered-cycle/detail/" + realCycleId);
+	        }
+
+
+	        List<Farmland> lands = farmlandService.findByRegisterId(register.getRegisterId());
+	        if (lands == null) {
+	            lands = new ArrayList<>();
+	        }
+
+
+	        ItemRequisition initialAllocation = itemRequisitionRepository
+	                .findByRegisterIdAndTypeWithDetails(register.getRegisterId(), "INITIAL_ALLOCATION")
+	                .orElse(null);
+
+	        List<CropMonitoring> monitorings = cropMonitoringService.findByRegisterId(register.getRegisterId());
+	        if (monitorings == null) {
+	            monitorings = new ArrayList<>();
+	        }
+
+	        boolean canReportProblem = cropMonitoringService.canReportProblem(register);
+	        int nextReportNumber = cropMonitoringService.getNextReportNumber(register);
+
+
+	        LocalDate preparationStartDate = register.getApprovedDate();
+	        LocalDate preparationEndDate = null;
+	        LocalDate growingStartDate = register.getScheduledPlantDate();
+	        LocalDate growingEndDate = null;
+	        LocalDate harvestStartDate = register.getScheduledHarvestDate();
+	        LocalDate harvestEndDate = cycle.getEndHarvestDate(); /* ถ้า CropCycle ไม่มี endHarvestDate จะ fallback ด้านล่าง */
+
+	        if (growingStartDate != null) {
+	            preparationEndDate = growingStartDate.minusDays(1);
+	            if (preparationStartDate != null && preparationEndDate.isBefore(preparationStartDate)) {
+	                preparationEndDate = preparationStartDate;
+	            }
+	        }
+
+	        if (harvestStartDate != null) {
+	            growingEndDate = harvestStartDate.minusDays(1);
+	            if (growingStartDate != null && growingEndDate.isBefore(growingStartDate)) {
+	                growingEndDate = growingStartDate;
+	            }
+	        }
+
+	        if (harvestStartDate != null) {
+	            if (harvestEndDate == null || harvestEndDate.isBefore(harvestStartDate)) {
+	                harvestEndDate = harvestStartDate;
+	            }
+	        }
+
+	        String currentStage = "WAITING";
+
+	        if ("APPROVED".equalsIgnoreCase(register.getRegStatus())) {
+	            LocalDate today = LocalDate.now(ZoneId.of("Asia/Bangkok"));
+
+	            /* ก่อนวันปลูก */
+	            if (growingStartDate != null && today.isBefore(growingStartDate)) {
+	                currentStage = "PREPARATION";
+	            } 
+	            /* วันปลูก -> ก่อนเก็บเกี่ยว */
+	            else if (growingStartDate != null && harvestStartDate != null &&
+	                       !today.isBefore(growingStartDate) && today.isBefore(harvestStartDate)) {
+	                currentStage = "GROWING";
+	            } 
+	            /* ช่วงเก็บเกี่ยว */
+	            else if (harvestStartDate != null && harvestEndDate != null &&
+	                       !today.isBefore(harvestStartDate) && !today.isAfter(harvestEndDate)) {
+	                currentStage = "HARVEST";
+	            } 
+	            /* จบรอบ */
+	            else if (harvestEndDate != null && today.isAfter(harvestEndDate)) {
+	                currentStage = "COMPLETE";
+	            } 
+	            /* FALLBACK */
+	            else if (growingStartDate != null && !today.isBefore(growingStartDate)) {
+	                currentStage = "GROWING";
+	            }
+	        }
+
+	
+	        List<ItemRequisition> allRequisitions = itemRequisitionService.findFarmerRequisitions(
+	                farmerId, register.getRegisterId(), null
+	        );
+
+	        if (allRequisitions == null) {
+	            allRequisitions = new ArrayList<>();
+	        }
+
+	        allRequisitions = allRequisitions.stream()
+	                .filter(req -> {
+	                    if (req == null) return false;
+	                    if (req.getRequisitionType() == null) return true;
+	                    return !"INITIAL_ALLOCATION".equalsIgnoreCase(String.valueOf(req.getRequisitionType()));
+	                })
+	                .collect(Collectors.toList());
+
+	     
+	        long requisitionDraftCount = allRequisitions.stream()
+	                .filter(req -> "DRAFT".equalsIgnoreCase(req.getStatus())).count();
+	        long r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8 = allRequisitions.stream()
+	                .filter(req -> "SUBMITTED".equalsIgnoreCase(req.getStatus())).count();
+	        long requisitionApprovedCount = allRequisitions.stream()
+	                .filter(req -> "APPROVED".equalsIgnoreCase(req.getStatus())).count();
+	        long requisitionRejectedCount = allRequisitions.stream()
+	                .filter(req -> "REJECTED".equalsIgnoreCase(req.getStatus())).count();
+
+	
+	        String selectedRequisitionStatus = requisitionStatus;
+	        List<ItemRequisition> requisitions;
+
+	        if (selectedRequisitionStatus == null || selectedRequisitionStatus.trim().isEmpty()) {
+	            requisitions = allRequisitions;
+	        } else {
+	            String normalizedStatus = selectedRequisitionStatus.trim();
+	            requisitions = allRequisitions.stream()
+	                    .filter(req -> normalizedStatus.equalsIgnoreCase(req.getStatus()))
+	                    .collect(Collectors.toList());
+	        }
+
+	  
+	        int requisitionMonthlyLimit = itemRequisitionService.getMonthlyRequisitionLimit();
+	        int requisitionMonthlyUsed = itemRequisitionService.getMonthlyRequisitionUsedCount(farmerId, register.getRegisterId());
+	        int requisitionMonthlyRemaining = itemRequisitionService.getMonthlyRequisitionRemaining(farmerId, register.getRegisterId());
+	        boolean hasMonthlyQuota = requisitionMonthlyRemaining > 0;
+
+	        List<CycleRegister> requisitionAvailableCycles = itemRequisitionService.findApprovedProgressCycles(farmerId);
+	        boolean cycleCanCreateRequisition = requisitionAvailableCycles != null &&
+	                requisitionAvailableCycles.stream()
+	                        .anyMatch(r -> r != null && r.getRegisterId() == register.getRegisterId());
+
+	        boolean canCreateRequisition = cycleCanCreateRequisition && hasMonthlyQuota;
+
+	
+	        String activeTab = "overview";
+	        if ("allocation".equalsIgnoreCase(tab)) {
+	            activeTab = "allocation";
+	        } else if ("monitoring".equalsIgnoreCase(tab)) {
+	            activeTab = "monitoring";
+	        } else if ("requisition".equalsIgnoreCase(tab)) {
+	            activeTab = "requisition";
+	        }
+
+	
+	        Object requisitionSuccess = session.getAttribute("requisitionSuccess");
+	        Object requisitionError = session.getAttribute("requisitionError");
+
+	        session.removeAttribute("requisitionSuccess");
+	        session.removeAttribute("requisitionError");
+
+	
+	        ModelAndView mav = new ModelAndView("farmer_registered_cycle_detail");
+
+	        /* Basic */
 	        mav.addObject("cycle", cycle);
 	        mav.addObject("register", register);
 	        mav.addObject("lands", lands);
 	        mav.addObject("landCount", lands.size());
+	        mav.addObject("initialAllocation", initialAllocation);
+
+	        /* Problem Report / Monitoring */
+	        mav.addObject("monitorings", monitorings);
+	        mav.addObject("canReportProblem", canReportProblem);
+	        mav.addObject("canMonitor", canReportProblem); // Compatibility JSP เก่า
+	        mav.addObject("nextReportNumber", nextReportNumber);
+	        mav.addObject("monitorSuccess", monitorSuccess);
+	        mav.addObject("monitorError", monitorError);
+
+	        /* Farming Phase */
+	        mav.addObject("preparationStartDate", preparationStartDate);
+	        mav.addObject("preparationEndDate", preparationEndDate);
+	        mav.addObject("growingStartDate", growingStartDate);
+	        mav.addObject("growingEndDate", growingEndDate);
+	        mav.addObject("harvestStartDate", harvestStartDate);
+	        mav.addObject("harvestEndDate", harvestEndDate);
+	        mav.addObject("currentStage", currentStage);
+
+	        mav.addObject("requisitions", requisitions);
+	        mav.addObject("requisitionTotal", allRequisitions.size());
+	        mav.addObject("requisitionDraftCount", requisitionDraftCount);
+	        mav.addObject("r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8", r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8);
+	        mav.addObject("requisitionApprovedCount", requisitionApprovedCount);
+	        mav.addObject("requisitionRejectedCount", requisitionRejectedCount);
+	        mav.addObject("selectedRequisitionStatus", selectedRequisitionStatus);
+	        mav.addObject("canCreateRequisition", canCreateRequisition);
+	        mav.addObject("requisitionSuccess", requisitionSuccess);
+	        mav.addObject("requisitionError", requisitionError);
+	        mav.addObject("requisitionMonthlyLimit", requisitionMonthlyLimit);
+	        mav.addObject("requisitionMonthlyUsed", requisitionMonthlyUsed);
+	        mav.addObject("requisitionMonthlyRemaining", requisitionMonthlyRemaining);
+	        mav.addObject("hasMonthlyQuota", hasMonthlyQuota);
+
+	        mav.addObject("activeTab", activeTab);
+
+	        System.out.println("===== FARMER REGISTERED CYCLE DETAIL =====");
+	        System.out.println("path cycleId = " + cycleId);
+	        System.out.println("real cycleId = " + realCycleId);
+	        System.out.println("registerId = " + register.getRegisterId());
+	        System.out.println("register status = " + register.getRegStatus());
+	        System.out.println("cycle status = " + cycle.getStatus());
+	        System.out.println("canReportProblem = " + canReportProblem);
+	        System.out.println("nextReportNumber = " + nextReportNumber);
+	        System.out.println("canCreateRequisition = " + canCreateRequisition);
 
 	        return mav;
 	    }
 	    
 	    @GetMapping("/broker/cycle/{cycleId}/approved-farmer/{farmerId}")
-	    public ModelAndView approvedFarmerDetail(
+	    public ModelAndView brokerApprovedFarmerDetail(
 	            @PathVariable("cycleId") int cycleId,
 	            @PathVariable("farmerId") int farmerId,
+	            @RequestParam(name = "tab", required = false, defaultValue = "overview") String tab,
+	            @RequestParam(name = "replySuccess", required = false) Boolean replySuccess,
+	            @RequestParam(name = "replyError", required = false) String replyError,
 	            HttpSession session) {
 
-	        if(session.getAttribute("brokerId") == null) {
+	        /* =====================================================
+	         * CHECK BROKER LOGIN
+	         * ===================================================== */
+	        if (session.getAttribute("brokerId") == null) {
 	            return new ModelAndView("redirect:/broker/login");
 	        }
 
-	        CropCycle cycle = cropCycleService.findById(cycleId).orElseThrow();
-	        Farmer farmer = farmerService.findById(farmerId).orElseThrow();
+	        /* =====================================================
+	         * CYCLE
+	         * ===================================================== */
+	        CropCycle cycle = cropCycleService.findById(cycleId).orElse(null);
 
-	        List<Farmland> lands =
-	                farmlandService.findByFarmerIdAndCycleId(farmerId, cycleId);
+	        if (cycle == null) {
+	            return new ModelAndView("redirect:/broker/cycles");
+	        }
 
-	        CycleRegister register =
-	                cycleRegisterService.findMainRegisterByCycleAndFarmer(cycleId, farmerId);
-	        
-	        ItemRequisition initialAllocation =
-	                itemRequisitionRepository
-	                        .findByRegisterIdAndTypeWithDetails(
-	                                register.getRegisterId(),
-	                                "INITIAL_ALLOCATION"
-	                        )
-	                        .orElse(null);
+	        /* =====================================================
+	         * FARMER
+	         * ===================================================== */
+	        Farmer farmer = farmerService.findById(farmerId).orElse(null);
 
-	        ModelAndView mav =
-	                new ModelAndView("broker_approved_farmer_detail");
-	     
+	        if (farmer == null) {
+	            return new ModelAndView("redirect:/broker/cycle/" + cycleId + "/approved-farmers");
+	        }
 
-	        mav.addObject(
-	                "initialAllocation",
-	                initialAllocation
+	        /* =====================================================
+	         * REGISTER
+	         * ===================================================== */
+	        List<CycleRegister> registers = cycleRegisterService.findByCycleIdAndFarmerIdAndStatus(
+	                cycleId, farmerId, "APPROVED"
 	        );
+
+	        if (registers == null || registers.isEmpty()) {
+	            return new ModelAndView("redirect:/broker/cycle/" + cycleId + "/approved-farmers");
+	        }
+
+	        CycleRegister register = registers.get(0);
+
+			LocalDate growingStartDate =
+			        register.getScheduledPlantDate();
+			
+			LocalDate harvestStartDate =
+			        register.getScheduledHarvestDate();
+			
+			LocalDate growingEndDate = null;
+			
+			// วันสิ้นสุดช่วงเพาะปลูก = 1 วันก่อนเก็บเกี่ยว
+			if (harvestStartDate != null) {
+			    growingEndDate = harvestStartDate.minusDays(1);
+			
+			    if (growingStartDate != null
+			            && growingEndDate.isBefore(growingStartDate)) {
+			        growingEndDate = growingStartDate;
+			    }
+			}
+			
+			// วันสิ้นสุดช่วงเก็บเกี่ยวตามรอบ
+			LocalDate harvestEndDate = cycle.getEndHarvestDate();
+			
+			if (harvestStartDate != null) {
+			    if (harvestEndDate == null
+			            || harvestEndDate.isBefore(harvestStartDate)) {
+			        harvestEndDate = harvestStartDate;
+			    }
+			}
+
+
+	        /* =====================================================
+	         * LAND
+	         * ===================================================== */
+	        List<Farmland> lands = farmlandService.findByRegisterId(register.getRegisterId());
+	        if (lands == null) {
+	            lands = new ArrayList<>();
+	        }
+
+	        /* =====================================================
+	         * INITIAL ALLOCATION
+	         * ===================================================== */
+	        ItemRequisition initialAllocation = itemRequisitionRepository
+	                .findByRegisterIdAndTypeWithDetails(register.getRegisterId(), "INITIAL_ALLOCATION")
+	                .orElse(null);
+
+	        /* =====================================================
+	         * PROBLEM REPORTS
+	         * ===================================================== */
+	        List<CropMonitoring> monitorings = cropMonitoringService.findByRegisterId(register.getRegisterId());
+	        if (monitorings == null) {
+	            monitorings = new ArrayList<>();
+	        }
+
+	        /* =====================================================
+	         * REQUISITIONS
+	         * ===================================================== */
+	        List<ItemRequisition> requisitions = itemRequisitionService.findFarmerRequisitions(
+	                farmerId, register.getRegisterId(), null
+	        );
+
+	        if (requisitions == null) {
+	            requisitions = new ArrayList<>();
+	        }
+
+	        requisitions = requisitions.stream()
+	                .filter(req -> {
+	                    if (req == null) {
+	                        return false;
+	                    }
+	                    if (req.getRequisitionType() == null) {
+	                        return true;
+	                    }
+	                    return !"INITIAL_ALLOCATION".equalsIgnoreCase(String.valueOf(req.getRequisitionType()));
+	                })
+	                .collect(Collectors.toList());
+
+	        /* =====================================================
+	         * REQUISITION COUNTS
+	         * ===================================================== */
+	        long requisitionSubmittedCount = requisitions.stream()
+	                .filter(req -> "SUBMITTED".equalsIgnoreCase(req.getStatus()))
+	                .count();
+
+	        long requisitionApprovedCount = requisitions.stream()
+	                .filter(req -> "APPROVED".equalsIgnoreCase(req.getStatus()))
+	                .count();
+
+	        long requisitionRejectedCount = requisitions.stream()
+	                .filter(req -> "REJECTED".equalsIgnoreCase(req.getStatus()))
+	                .count();
+
+	        /* =====================================================
+	         * PURCHASE
+	         * ===================================================== */
+	        List<PurchaseOrder> purchases = purchaseOrderService.findByRegisterId(register.getRegisterId());
+	        if (purchases == null) {
+	            purchases = new ArrayList<>();
+	        }
+
+	        BigDecimal totalPurchaseQuantity = purchases.stream()
+	                .map(PurchaseOrder::getNetQuantity)
+	                .filter(Objects::nonNull)
+	                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	        BigDecimal totalPurchaseRevenue = purchases.stream()
+	                .map(PurchaseOrder::getTotalPrice)
+	                .filter(Objects::nonNull)
+	                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+	        /* =====================================================
+	         * CAN ADD PURCHASE
+	         * ===================================================== */
+	        LocalDate today = LocalDate.now();
+
+	        boolean isCycleInProgress = "PROGRESS".equalsIgnoreCase(cycle.getStatus());
+
+	        boolean harvestStarted = register.getScheduledHarvestDate() != null
+	                && !today.isBefore(register.getScheduledHarvestDate());
+
+	        boolean canAddPurchase = isCycleInProgress && harvestStarted;
+
+	        /* =====================================================
+	         * PERFORMANCE
+	         * ===================================================== */
+	        boolean hasPerformance = !purchases.isEmpty();
+	        FarmerCycleHistoryDetailDTO performance = null;
+	        String performanceStatus = "NO_DATA";
+
+	        if (hasPerformance) {
+	            performance = farmerCycleHistoryDetailService.buildDetail(register);
+
+	            BigDecimal netIncome = performance.getNetIncome() == null
+	                    ? BigDecimal.ZERO
+	                    : performance.getNetIncome();
+
+	            int result = netIncome.compareTo(BigDecimal.ZERO);
+
+	            if (result > 0) {
+	                performanceStatus = "PROFIT";
+	            } else if (result < 0) {
+	                performanceStatus = "LOSS";
+	            } else {
+	                performanceStatus = "BREAK_EVEN";
+	            }
+	        }
+
+	        String activeTab = "overview";
+
+	        if ("monitoring".equalsIgnoreCase(tab)) {
+	            activeTab = "monitoring";
+	        } else if ("requisition".equalsIgnoreCase(tab)) {
+	            activeTab = "requisition";
+	        } else if ("performance".equalsIgnoreCase(tab)) {
+	            activeTab = "performance";
+	        }
+
+	        /* =====================================================
+	         * MODEL
+	         * ===================================================== */
+	        ModelAndView mav = new ModelAndView("broker_approved_farmer_detail");
+
+	        // BASIC
 	        mav.addObject("cycle", cycle);
 	        mav.addObject("farmer", farmer);
+	        mav.addObject("register", register);
+	        mav.addObject("activeTab", activeTab);
+
+	        // LAND
 	        mav.addObject("lands", lands);
 	        mav.addObject("landCount", lands.size());
-	        mav.addObject("register", register);
+
+	        // ALLOCATION
+	        mav.addObject("initialAllocation", initialAllocation);
+
+	        // PROBLEM REPORT
+	        mav.addObject("monitorings", monitorings);
+
+	        // BROKER REPLY MESSAGE
+	        mav.addObject("replySuccess", replySuccess);
+	        mav.addObject("replyError", replyError);
+
+	        // REQUISITION
+	        mav.addObject("requisitions", requisitions);
+	        mav.addObject("requisitionTotal", requisitions.size());
+	        mav.addObject("requisitionSubmittedCount", requisitionSubmittedCount);
+	        mav.addObject("requisitionApprovedCount", requisitionApprovedCount);
+	        mav.addObject("requisitionRejectedCount", requisitionRejectedCount);
+
+	        // PURCHASE
+	        mav.addObject("purchases", purchases);
+	        mav.addObject("totalPurchaseQuantity", totalPurchaseQuantity);
+	        mav.addObject("totalPurchaseRevenue", totalPurchaseRevenue);
+	        mav.addObject("canAddPurchase", canAddPurchase);
+	        mav.addObject("today", today);
+
+	        mav.addObject("hasPerformance", hasPerformance);
+	        mav.addObject("performance", performance);
+	        mav.addObject("performanceStatus", performanceStatus);
+	        
+	        mav.addObject("growingStartDate", growingStartDate);
+	        mav.addObject("growingEndDate", growingEndDate);
+
+	        mav.addObject("harvestStartDate", harvestStartDate);
+	        mav.addObject("harvestEndDate", harvestEndDate);
 
 	        return mav;
 	    }
@@ -1017,59 +1928,263 @@ public class PotatoWebController{
 	        return new ModelAndView("redirect:/farmer/profile?success");
 	    }
 	    
-	    @GetMapping(
-	    	    "/farmer/registered-cycle/history/{registerId}"
-	    	)
-	    	public ModelAndView showFarmerCycleHistoryDetail(
-	    	        @PathVariable("registerId") int registerId,
-	    	        HttpSession session) {
+	    @GetMapping("/farmer/registered-cycle/history/{registerId}")
+	    public ModelAndView showFarmerCycleHistoryDetail(
+	            @PathVariable("registerId") int registerId,
+	            HttpSession session) {
 
-	    	    Integer farmerId =
-	    	            (Integer) session.getAttribute("farmerId");
 
-	    	    if (farmerId == null) {
-	    	        return new ModelAndView("redirect:/");
-	    	    }
+	        Integer farmerId =
+	                (Integer) session.getAttribute("farmerId");
 
-	    	    CycleRegister register =
-	    	            cycleRegisterService
-	    	                .findHistoryRegisterForFarmer(
-	    	                    registerId,
-	    	                    farmerId
-	    	                )
-	    	                .orElse(null);
+	        if (farmerId == null) {
+	            return new ModelAndView("redirect:/");
+	        }
 
-	    	    if (register == null) {
-	    	        return new ModelAndView(
-	    	            "redirect:/farmer/registered-cycles?tab=history"
-	    	        );
-	    	    }
+	        Farmer farmer =
+	                farmerService
+	                        .findById(farmerId)
+	                        .orElse(null);
 
-	    	    FarmerCycleHistoryDetailDTO history =
-	    	            farmerCycleHistoryDetailService
-	    	                .buildDetail(register);
+	        if (farmer == null) {
+	            return new ModelAndView("redirect:/");
+	        }
 
-	    	    ModelAndView mav =
-	    	            new ModelAndView(
-	    	                "farmer_cycle_history_detail"
-	    	            );
+	        CycleRegister register =
+	                cycleRegisterService
+	                        .findHistoryRegisterForFarmer(
+	                                registerId,
+	                                farmerId
+	                        )
+	                        .orElse(null);
 
-	    	    mav.addObject("history", history);
-	    	    mav.addObject("register", register);
-	    	    mav.addObject("cycle", register.getCycle());
 
-	    	    mav.addObject(
-	    	        "firstname",
-	    	        session.getAttribute("firstname")
-	    	    );
+	        if (register == null) {
 
-	    	    mav.addObject(
-	    	        "lastname",
-	    	        session.getAttribute("lastname")
-	    	    );
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycles?tab=history"
+	            );
+	        }
 
-	    	    return mav;
-	    	}
+
+	        CropCycle cycle =
+	                register.getCycle();
+
+
+	        int cycleId =
+	                cycle.getCyleId();
+
+
+
+	        FarmerCycleHistoryDetailDTO history =
+	                farmerCycleHistoryDetailService
+	                        .buildDetail(register);
+
+
+	        List<Farmland> lands =
+	                farmlandService.findByRegisterId(register.getRegisterId());
+
+
+
+	        ItemRequisition initialAllocation =
+	                itemRequisitionRepository
+	                        .findByRegisterIdAndTypeWithDetails(
+	                                register.getRegisterId(),
+	                                "INITIAL_ALLOCATION"
+	                        )
+	                        .orElse(null);
+
+	        List<CropMonitoring> monitorings =
+	                cropMonitoringService
+	                        .findByRegisterId(
+	                                register.getRegisterId()
+	                        );
+	        
+	        /* =====================================================
+	         * ADDITIONAL REQUISITIONS
+	         * ===================================================== */
+
+	        List<ItemRequisition> requisitions =
+	                itemRequisitionService
+	                        .findFarmerRequisitions(
+	                                farmerId,
+	                                register.getRegisterId(),
+	                                null
+	                        );
+
+	        if (requisitions == null) {
+	            requisitions = new ArrayList<>();
+	        }
+
+	        /*
+	         * ไม่เอา INITIAL_ALLOCATION
+	         * เพราะอันนั้นคือปัจจัยการผลิตเริ่มต้น
+	         */
+	        requisitions =
+	                requisitions
+	                        .stream()
+	                        .filter(req -> {
+
+	                            if (req == null) {
+	                                return false;
+	                            }
+
+	                            if (req.getRequisitionType() == null) {
+	                                return true;
+	                            }
+
+	                            return !"INITIAL_ALLOCATION"
+	                                    .equalsIgnoreCase(
+	                                            String.valueOf(
+	                                                    req.getRequisitionType()
+	                                            )
+	                                    );
+	                        })
+	                        .collect(Collectors.toList());
+
+
+	        long requisitionDraftCount =
+	                requisitions.stream()
+	                        .filter(req ->
+	                                "DRAFT".equalsIgnoreCase(
+	                                        req.getStatus()
+	                                )
+	                        )
+	                        .count();
+
+
+	        long requisitionSubmittedCount =
+	                requisitions.stream()
+	                        .filter(req ->
+	                                "SUBMITTED".equalsIgnoreCase(
+	                                        req.getStatus()
+	                                )
+	                        )
+	                        .count();
+
+
+	        long requisitionApprovedCount =
+	                requisitions.stream()
+	                        .filter(req ->
+	                                "APPROVED".equalsIgnoreCase(
+	                                        req.getStatus()
+	                                )
+	                        )
+	                        .count();
+
+
+	        long requisitionRejectedCount =
+	                requisitions.stream()
+	                        .filter(req ->
+	                                "REJECTED".equalsIgnoreCase(
+	                                        req.getStatus()
+	                                )
+	                        )
+	                        .count();
+
+
+	        ModelAndView mav =
+	                new ModelAndView(
+	                        "farmer_cycle_history_detail"
+	                );
+
+
+	        mav.addObject(
+	                "history",
+	                history
+	        );
+	        
+	        mav.addObject("farmer",farmer);
+	        
+	        mav.addObject(
+	                "cycle",
+	                cycle
+	        );
+
+
+	        mav.addObject(
+	                "register",
+	                register
+	        );
+
+
+	        mav.addObject(
+	                "lands",
+	                lands
+	        );
+
+
+	        mav.addObject(
+	                "landCount",
+	                lands.size()
+	        );
+
+	        mav.addObject(
+	                "initialAllocation",
+	                initialAllocation
+	        );
+
+
+	  
+	        mav.addObject(
+	                "monitorings",
+	                monitorings
+	        );
+
+
+	  
+
+	        mav.addObject(
+	                "canMonitor",
+	                false
+	        );
+
+
+	 
+	        mav.addObject(
+	                "firstname",
+	                session.getAttribute("firstname")
+	        );
+
+
+	        mav.addObject(
+	                "lastname",
+	                session.getAttribute("lastname")
+	        );
+	        
+	        mav.addObject(
+	                "requisitions",
+	                requisitions
+	        );
+
+	        mav.addObject(
+	                "requisitionTotal",
+	                requisitions.size()
+	        );
+
+	        mav.addObject(
+	                "requisitionDraftCount",
+	                requisitionDraftCount
+	        );
+
+	        mav.addObject(
+	                "requisitionSubmittedCount",
+	                requisitionSubmittedCount
+	        );
+
+	        mav.addObject(
+	                "requisitionApprovedCount",
+	                requisitionApprovedCount
+	        );
+
+	        mav.addObject(
+	                "requisitionRejectedCount",
+	                requisitionRejectedCount
+	        );
+
+
+	        return mav;
+	    }
 	    
 	    @GetMapping("/farmer/requisitions")
 	    public ModelAndView farmerRequisitionList(
@@ -1131,6 +2246,7 @@ public class PotatoWebController{
 
 	    @GetMapping("/farmer/requisition/add")
 	    public ModelAndView showAddRequisition(
+	            @RequestParam("registerId") int registerId,
 	            HttpSession session) {
 
 	        Integer farmerId =
@@ -1140,21 +2256,65 @@ public class PotatoWebController{
 	            return new ModelAndView("redirect:/");
 	        }
 
+
+	        Farmer farmer =
+	                farmerService
+	                        .findById(farmerId)
+	                        .orElse(null);
+
+	        if (farmer == null) {
+	            return new ModelAndView("redirect:/");
+	        }
+
+	        List<CycleRegister> availableRegisters =
+	                itemRequisitionService
+	                        .findApprovedProgressCycles(farmerId);
+
+
+	        CycleRegister register =
+	                availableRegisters
+	                        .stream()
+	                        .filter(r ->
+	                                r.getRegisterId() == registerId
+	                        )
+	                        .findFirst()
+	                        .orElse(null);
+
+
+	        if (register == null
+	                || register.getCycle() == null) {
+
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycles"
+	            );
+	        }
+
+
+	        RequisitionFormDTO form =
+	                new RequisitionFormDTO();
+
+	        form.setRegisterId(registerId);
+
+
+	
 	        ModelAndView mav =
 	                new ModelAndView(
 	                        "farmer_requisition_form"
 	                );
 
+
 	        mav.addObject(
 	                "requisitionForm",
-	                new RequisitionFormDTO()
+	                form
 	        );
 
+
+	        // สำคัญ: ส่งข้อมูลเกษตรกรไปหน้า JSP
 	        mav.addObject(
-	                "approvedCycles",
-	                itemRequisitionService.findApprovedProgressCycles(farmerId)
-
+	                "farmer",
+	                farmer
 	        );
+
 
 	        mav.addObject(
 	                "chemicalItems",
@@ -1162,23 +2322,70 @@ public class PotatoWebController{
 	                        .findChemicalItems()
 	        );
 
-	        mav.addObject("editMode", false);
+
+	        mav.addObject(
+	                "approvedCycles",
+	                availableRegisters
+	        );
+
+
+	        mav.addObject(
+	                "cycle",
+	                register.getCycle()
+	        );
+
+
+	        mav.addObject(
+	                "register",
+	                register
+	        );
+
+
+	        mav.addObject(
+	                "returnCycleId",
+	                register
+	                        .getCycle()
+	                        .getCyleId()
+	        );
+
+
+	        mav.addObject(
+	                "editMode",
+	                false
+	        );
+
 
 	        return mav;
 	    }
 
 	    @PostMapping("/farmer/requisition/save-draft")
 	    public ModelAndView saveRequisitionDraft(
+
 	            @ModelAttribute("requisitionForm")
 	            RequisitionFormDTO form,
+
+	            @RequestParam(
+	                    name = "plotImages",
+	                    required = false
+	            )
+	            MultipartFile[] plotImages,
+
 	            HttpSession session) {
 
+
 	        Integer farmerId =
-	                (Integer) session.getAttribute("farmerId");
+	                (Integer) session.getAttribute(
+	                        "farmerId"
+	                );
+
 
 	        if (farmerId == null) {
-	            return new ModelAndView("redirect:/");
+
+	            return new ModelAndView(
+	                    "redirect:/"
+	            );
 	        }
+
 
 	        try {
 
@@ -1189,30 +2396,49 @@ public class PotatoWebController{
 	                                    farmerId
 	                            );
 
+
+	            itemRequisitionImageService
+	                    .saveImages(
+	                            requisition,
+	                            plotImages
+	                    );
+
+
 	            session.setAttribute(
 	                    "requisitionSuccess",
 	                    "บันทึกแบบร่างใบเบิกเรียบร้อยแล้ว"
 	            );
+
 
 	            return new ModelAndView(
 	                    "redirect:/farmer/requisition/"
 	                    + requisition.getRequisitionId()
 	            );
 
+
 	        } catch (IllegalArgumentException e) {
+
 
 	            ModelAndView mav =
 	                    new ModelAndView(
 	                            "farmer_requisition_form"
 	                    );
 
-	            mav.addObject("requisitionForm", form);
+
+	            mav.addObject(
+	                    "requisitionForm",
+	                    form
+	            );
+
 
 	            mav.addObject(
 	                    "approvedCycles",
-		                itemRequisitionService.findApprovedProgressCycles(farmerId)
-
+	                    itemRequisitionService
+	                            .findApprovedProgressCycles(
+	                                    farmerId
+	                            )
 	            );
+
 
 	            mav.addObject(
 	                    "chemicalItems",
@@ -1220,17 +2446,67 @@ public class PotatoWebController{
 	                            .findChemicalItems()
 	            );
 
-	            mav.addObject("editMode", false);
-	            mav.addObject("error", e.getMessage());
+
+	            Farmer farmer =
+	                    farmerService
+	                            .findById(
+	                                    farmerId
+	                            )
+	                            .orElse(null);
+
+
+	            mav.addObject(
+	                    "farmer",
+	                    farmer
+	            );
+
+
+	            mav.addObject(
+	                    "error",
+	                    e.getMessage()
+	            );
+
+
+	            mav.addObject(
+	                    "editMode",
+	                    false
+	            );
+
+
+	            if (form.getRegisterId() != null) {
+
+	                cycleRegisterService
+	                        .findById(
+	                                form.getRegisterId()
+	                        )
+	                        .ifPresent(
+	                                register -> {
+
+	                                    if (register.getCycle() != null) {
+
+	                                        mav.addObject(
+	                                                "returnCycleId",
+	                                                register
+	                                                        .getCycle()
+	                                                        .getCyleId()
+	                                        );
+	                                    }
+	                                }
+	                        );
+	            }
+
 
 	            return mav;
 	        }
 	    }
-
+	    
 	    @GetMapping("/farmer/requisition/{requisitionId}")
 	    public ModelAndView requisitionDetail(
-	            @PathVariable("requisitionId")
-	            int requisitionId,
+	            @PathVariable("requisitionId") int requisitionId,
+	            @RequestParam(
+	                    name = "from",
+	                    required = false
+	            ) String from,
 	            HttpSession session) {
 
 	        Integer farmerId =
@@ -1239,6 +2515,7 @@ public class PotatoWebController{
 	        if (farmerId == null) {
 	            return new ModelAndView("redirect:/");
 	        }
+
 
 	        try {
 
@@ -1249,21 +2526,123 @@ public class PotatoWebController{
 	                                    farmerId
 	                            );
 
+
+	            if (requisition.getCycle() == null
+	                    || requisition.getCycle().getCycle() == null) {
+
+	                return new ModelAndView(
+	                        "redirect:/farmer/registered-cycles"
+	                );
+	            }
+
+
+	            CycleRegister register =
+	                    requisition.getCycle();
+
+
+	            int cycleId =
+	                    register
+	                            .getCycle()
+	                            .getCyleId();
+
+
+	            int registerId =
+	                    register.getRegisterId();
+
+
+	        
+	            Farmer farmer =
+	                    farmerService
+	                            .findById(farmerId)
+	                            .orElse(null);
+
+
+	   
+	            String backUrl;
+
+
+	            if ("history".equalsIgnoreCase(from)) {
+
+	                backUrl =
+	                        "/farmer/registered-cycle/history/"
+	                        + registerId
+	                        + "?tab=requisition";
+
+	            } else {
+
+	                backUrl =
+	                        "/farmer/registered-cycle/detail/"
+	                        + cycleId
+	                        + "?tab=requisition";
+	            }
+
+	            List<String> requisitionImagePaths =
+	                    itemRequisitionImageService
+	                            .findByRequisitionId(
+	                                    requisitionId
+	                            )
+	                            .stream()
+	                            .map(
+	                                    ItemRequisitionImage::getImagePath
+	                            )
+	                            .toList();
+
 	            ModelAndView mav =
 	                    new ModelAndView(
 	                            "farmer_requisition_detail"
 	                    );
+
 
 	            mav.addObject(
 	                    "requisition",
 	                    requisition
 	            );
 
+
+	            mav.addObject(
+	                    "farmer",
+	                    farmer
+	            );
+
+
 	            mav.addObject(
 	                    "totalPrice",
 	                    itemRequisitionService
-	                            .calculateTotal(requisition)
+	                            .calculateTotal(
+	                                    requisition
+	                            )
 	            );
+
+
+	            mav.addObject(
+	                    "requisitionImagePaths",
+	                    requisitionImagePaths
+	            );
+
+
+	            mav.addObject(
+	                    "backUrl",
+	                    backUrl
+	            );
+
+
+	            mav.addObject(
+	                    "fromHistory",
+	                    "history".equalsIgnoreCase(from)
+	            );
+
+
+	            mav.addObject(
+	                    "registerId",
+	                    registerId
+	            );
+
+
+	            mav.addObject(
+	                    "returnCycleId",
+	                    cycleId
+	            );
+
 
 	            mav.addObject(
 	                    "success",
@@ -1271,37 +2650,56 @@ public class PotatoWebController{
 	                            "requisitionSuccess"
 	                    )
 	            );
+	            
+	            mav.addObject(
+	                    "requisitionImagePaths",
+	                    requisitionImagePaths
+	            );	
+
 
 	            session.removeAttribute(
 	                    "requisitionSuccess"
 	            );
 
+
 	            return mav;
+
 
 	        } catch (IllegalArgumentException e) {
 
 	            return new ModelAndView(
-	                    "redirect:/farmer/requisitions"
+	                    "redirect:/farmer/registered-cycles"
 	            );
 	        }
 	    }
-
-	    @GetMapping(
-	        "/farmer/requisition/edit/{requisitionId}"
-	    )
-	    public ModelAndView showEditRequisition(
+	    
+	    @GetMapping("/farmer/requisition/edit/{requisitionId}")
+	    public ModelAndView editRequisition(
 	            @PathVariable("requisitionId")
 	            int requisitionId,
 	            HttpSession session) {
 
-	        Integer farmerId =
-	                (Integer) session.getAttribute("farmerId");
 
+	        Integer farmerId =
+	                (Integer) session.getAttribute(
+	                        "farmerId"
+	                );
+
+	        Farmer farmer =
+	                farmerService
+	                        .findById(farmerId)
+	                        .orElse(null);
+
+	       
 	        if (farmerId == null) {
-	            return new ModelAndView("redirect:/");
+	            return new ModelAndView(
+	                    "redirect:/"
+	            );
 	        }
 
+
 	        try {
+
 
 	            ItemRequisition requisition =
 	                    itemRequisitionService
@@ -1310,31 +2708,42 @@ public class PotatoWebController{
 	                                    farmerId
 	                            );
 
-	            if (!"DRAFT".equalsIgnoreCase(
-	                    requisition.getStatus())) {
 
-	                return new ModelAndView(
-	                        "redirect:/farmer/requisition/"
-	                        + requisitionId
+	            if (!"DRAFT".equalsIgnoreCase(
+	                    requisition.getStatus()
+	            )) {
+
+	                throw new IllegalArgumentException(
+	                        "สามารถแก้ไขได้เฉพาะใบเบิกแบบร่าง"
 	                );
 	            }
+
+
+	            RequisitionFormDTO form =
+	                    itemRequisitionService
+	                            .createEditForm(
+	                                    requisition
+	                            );
+
+
+	            int cycleId =
+	                    requisition
+	                            .getCycle()
+	                            .getCycle()
+	                            .getCyleId();
+
 
 	            ModelAndView mav =
 	                    new ModelAndView(
 	                            "farmer_requisition_form"
 	                    );
 
+
 	            mav.addObject(
 	                    "requisitionForm",
-	                    itemRequisitionService
-	                            .createEditForm(requisition)
+	                    form
 	            );
 
-	            mav.addObject(
-	                    "approvedCycles",
-		                itemRequisitionService.findApprovedProgressCycles(farmerId)
-
-	            );
 
 	            mav.addObject(
 	                    "chemicalItems",
@@ -1342,34 +2751,91 @@ public class PotatoWebController{
 	                            .findChemicalItems()
 	            );
 
-	            mav.addObject("editMode", true);
+
+	            mav.addObject(
+	                    "approvedCycles",
+	                    itemRequisitionService
+	                            .findApprovedProgressCycles(
+	                                    farmerId
+	                            )
+	            );
+
+
+	            mav.addObject(
+	                    "returnCycleId",
+	                    cycleId
+	            );
+	            
+	            mav.addObject(
+	                    "farmer",
+	                    farmer
+	            );
+
+
+	            mav.addObject(
+	                    "editMode",
+	                    true
+	            );
+
 
 	            return mav;
 
-	        } catch (IllegalArgumentException e) {
+
+	        } catch (
+	                IllegalArgumentException e
+	        ) {
 
 	            return new ModelAndView(
-	                    "redirect:/farmer/requisitions"
+	                    "redirect:/farmer/registered-cycles"
 	            );
 	        }
 	    }
 
-	    @PostMapping(
-	        "/farmer/requisition/update-draft"
-	    )
+	    @PostMapping("/farmer/requisition/update-draft")
 	    public ModelAndView updateRequisitionDraft(
+
 	            @ModelAttribute("requisitionForm")
 	            RequisitionFormDTO form,
+
 	            HttpSession session) {
 
+
+	        /* =====================================================
+	         * LOGIN
+	         * ===================================================== */
+
 	        Integer farmerId =
-	                (Integer) session.getAttribute("farmerId");
+	                (Integer) session.getAttribute(
+	                        "farmerId"
+	                );
+
 
 	        if (farmerId == null) {
-	            return new ModelAndView("redirect:/");
+
+	            return new ModelAndView(
+	                    "redirect:/"
+	            );
 	        }
 
+
+	        /* =====================================================
+	         * CHECK REQUISITION ID
+	         * ===================================================== */
+
+	        if (form.getRequisitionId() == null) {
+
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycles"
+	            );
+	        }
+
+
 	        try {
+
+
+	            /* =====================================================
+	             * UPDATE
+	             * ===================================================== */
 
 	            ItemRequisition requisition =
 	                    itemRequisitionService
@@ -1379,30 +2845,59 @@ public class PotatoWebController{
 	                                    farmerId
 	                            );
 
+
+	            /* =====================================================
+	             * GET CYCLE
+	             * ===================================================== */
+
+	            int cycleId =
+	                    requisition
+	                            .getCycle()
+	                            .getCycle()
+	                            .getCyleId();
+
+
+	            /* =====================================================
+	             * SUCCESS MESSAGE
+	             * ===================================================== */
+
 	            session.setAttribute(
 	                    "requisitionSuccess",
-	                    "แก้ไขแบบร่างเรียบร้อยแล้ว"
+	                    "แก้ไขแบบร่างใบเบิกเรียบร้อยแล้ว"
 	            );
+
+
+	            /* =====================================================
+	             * BACK TO REGISTERED CYCLE -> REQUISITION TAB
+	             * ===================================================== */
 
 	            return new ModelAndView(
-	                    "redirect:/farmer/requisition/"
-	                    + requisition.getRequisitionId()
+
+	                    "redirect:/farmer/registered-cycle/detail/"
+	                    + cycleId
+	                    + "?tab=requisition"
+
 	            );
 
+
 	        } catch (IllegalArgumentException e) {
+
+
+	            /* =====================================================
+	             * ERROR
+	             * ===================================================== */
 
 	            ModelAndView mav =
 	                    new ModelAndView(
 	                            "farmer_requisition_form"
 	                    );
 
-	            mav.addObject("requisitionForm", form);
 
 	            mav.addObject(
-	                    "approvedCycles",
-		                itemRequisitionService.findApprovedProgressCycles(farmerId)
-
+	                    "requisitionForm",
+	                    form
 	            );
+
 
 	            mav.addObject(
 	                    "chemicalItems",
@@ -1410,92 +2905,225 @@ public class PotatoWebController{
 	                            .findChemicalItems()
 	            );
 
-	            mav.addObject("editMode", true);
-	            mav.addObject("error", e.getMessage());
+
+	            mav.addObject(
+	                    "approvedCycles",
+	                    itemRequisitionService
+	                            .findApprovedProgressCycles(
+	                                    farmerId
+	                            )
+	            );
+
+
+	            /*
+	             * หา cycleId กลับมาให้ปุ่มย้อนยังใช้ได้
+	             */
+
+	            try {
+
+	                ItemRequisition requisition =
+	                        itemRequisitionService
+	                                .findOwnedRequisition(
+	                                        form.getRequisitionId(),
+	                                        farmerId
+	                                );
+
+
+	                if (requisition.getCycle() != null
+	                        &&
+	                        requisition.getCycle()
+	                                .getCycle() != null) {
+
+	                    mav.addObject(
+	                            "returnCycleId",
+	                            requisition
+	                                    .getCycle()
+	                                    .getCycle()
+	                                    .getCyleId()
+	                    );
+	                }
+
+	            } catch (Exception ignored) {
+
+	            }
+
+
+	            mav.addObject(
+	                    "error",
+	                    e.getMessage()
+	            );
+
+
+	            mav.addObject(
+	                    "editMode",
+	                    true
+	            );
+
 
 	            return mav;
 	        }
 	    }
 
 	    @PostMapping(
-	        "/farmer/requisition/delete/{requisitionId}"
+	            "/farmer/requisition/delete/{requisitionId}"
 	    )
 	    public ModelAndView deleteRequisitionDraft(
 	            @PathVariable("requisitionId")
 	            int requisitionId,
 	            HttpSession session) {
 
+
 	        Integer farmerId =
-	                (Integer) session.getAttribute("farmerId");
+	                (Integer) session.getAttribute(
+	                        "farmerId"
+	                );
+
 
 	        if (farmerId == null) {
-	            return new ModelAndView("redirect:/");
+	            return new ModelAndView(
+	                    "redirect:/"
+	            );
 	        }
+
 
 	        try {
 
-	            itemRequisitionService.deleteDraft(
-	                    requisitionId,
-	                    farmerId
-	            );
+
+	            /*
+	             * จำ Cycle ก่อนลบ
+	             */
+
+	            ItemRequisition requisition =
+	                    itemRequisitionService
+	                            .findOwnedRequisition(
+	                                    requisitionId,
+	                                    farmerId
+	                            );
+
+
+	            int cycleId =
+	                    requisition
+	                            .getCycle()
+	                            .getCycle()
+	                            .getCyleId();
+
+
+	            itemRequisitionService
+	                    .deleteDraft(
+	                            requisitionId,
+	                            farmerId
+	                    );
+
 
 	            session.setAttribute(
 	                    "requisitionSuccess",
 	                    "ลบแบบร่างใบเบิกเรียบร้อยแล้ว"
 	            );
 
-	        } catch (IllegalArgumentException e) {
+
+	            return new ModelAndView(
+
+	                    "redirect:/farmer/registered-cycle/detail/"
+	                    + cycleId
+	                    + "?tab=requisition"
+
+	            );
+
+
+	        } catch (
+	                IllegalArgumentException e
+	        ) {
+
 
 	            session.setAttribute(
-	                    "requisitionSuccess",
+	                    "requisitionError",
 	                    e.getMessage()
 	            );
-	        }
 
-	        return new ModelAndView(
-	                "redirect:/farmer/requisitions"
-	        );
+
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycles"
+	            );
+	        }
 	    }
 
 	    @PostMapping(
-	        "/farmer/requisition/submit/{requisitionId}"
+	            "/farmer/requisition/submit/{requisitionId}"
 	    )
 	    public ModelAndView submitRequisition(
 	            @PathVariable("requisitionId")
 	            int requisitionId,
 	            HttpSession session) {
 
+
 	        Integer farmerId =
-	                (Integer) session.getAttribute("farmerId");
+	                (Integer) session.getAttribute(
+	                        "farmerId"
+	                );
+
 
 	        if (farmerId == null) {
-	            return new ModelAndView("redirect:/");
+	            return new ModelAndView(
+	                    "redirect:/"
+	            );
 	        }
+
 
 	        try {
 
-	            itemRequisitionService.submit(
-	                    requisitionId,
-	                    farmerId
-	            );
+
+	            ItemRequisition requisition =
+	                    itemRequisitionService
+	                            .findOwnedRequisition(
+	                                    requisitionId,
+	                                    farmerId
+	                            );
+
+
+	            int cycleId =
+	                    requisition
+	                            .getCycle()
+	                            .getCycle()
+	                            .getCyleId();
+
+
+	            itemRequisitionService
+	                    .submit(
+	                            requisitionId,
+	                            farmerId
+	                    );
+
 
 	            session.setAttribute(
 	                    "requisitionSuccess",
 	                    "ส่งใบเบิกให้โบรกเกอร์เรียบร้อยแล้ว"
 	            );
 
-	        } catch (IllegalArgumentException e) {
+
+	            return new ModelAndView(
+
+	                    "redirect:/farmer/registered-cycle/detail/"
+	                    + cycleId
+	                    + "?tab=requisition"
+
+	            );
+
+
+	        } catch (
+	                IllegalArgumentException e
+	        ) {
+
 
 	            session.setAttribute(
-	                    "requisitionSuccess",
+	                    "requisitionError",
 	                    e.getMessage()
 	            );
-	        }
 
-	        return new ModelAndView(
-	                "redirect:/farmer/requisition/"
-	                + requisitionId
-	        );
+
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycles"
+	            );
+	        }
 	    }
 	    
 	    @GetMapping("/broker/requisitions")
@@ -1566,93 +3194,203 @@ public class PotatoWebController{
 	        return mav;
 	    }
 
-	    @GetMapping("/broker/requisition/{requisitionId}")
-	    public ModelAndView brokerRequisitionDetail(
-	            @PathVariable("requisitionId")
-	            int requisitionId,
-	            @RequestParam(
-	                    name = "success",
-	                    required = false
-	            ) String success,
-	            HttpSession session) {
+	    /* =========================================================
+	     * BROKER REQUISITION DETAIL
+	     * ========================================================= */
 
-	        if (session.getAttribute("brokerId") == null) {
 
-	            return new ModelAndView(
-	                    "redirect:/broker/login"
-	            );
-	        }
+@GetMapping("/broker/requisition/{requisitionId}")
+public ModelAndView brokerRequisitionDetail(
 
-	        try {
+        @PathVariable("requisitionId")
+        int requisitionId,
 
-	            ItemRequisition requisition =
-	                    brokerRequisitionService
-	                            .findDetail(
-	                                    requisitionId
-	                            );
+        @RequestParam(
+                name = "success",
+                required = false
+        )
+        String success,
 
-	            Farmer farmer =
-	                    brokerRequisitionService
-	                            .findFarmer(
-	                                    requisition
-	                            );
+        @RequestParam(
+                name = "from",
+                required = false
+        )
+        String from,
 
-	            ModelAndView mav =
-	                    new ModelAndView(
-	                            "broker_requisition_detail"
-	                    );
+        @RequestParam(
+                name = "fromCycleId",
+                required = false
+        )
+        Integer fromCycleId,
 
-	            mav.addObject(
-	                    "requisition",
-	                    requisition
-	            );
+        HttpSession session) {
 
-	            mav.addObject(
-	                    "farmer",
-	                    farmer
-	            );
+    // ตรวจสอบการเข้าสู่ระบบโบรกเกอร์
+    if (session.getAttribute("brokerId") == null) {
+        return new ModelAndView(
+                "redirect:/broker/login"
+        );
+    }
 
-	            mav.addObject(
-	                    "register",
-	                    requisition.getCycle()
-	            );
+    try {
 
-	            mav.addObject(
-	                    "cycle",
-	                    requisition.getCycle()
-	                            .getCycle()
-	            );
+        // ดึงรายละเอียดใบเบิก
+        ItemRequisition requisition =
+                brokerRequisitionService.findDetail(
+                        requisitionId
+                );
 
-	            mav.addObject(
-	                    "totalPrice",
-	                    brokerRequisitionService
-	                            .calculateTotal(
-	                                    requisition
-	                            )
-	            );
+        if (requisition == null
+                || requisition.getCycle() == null
+                || requisition.getCycle().getCycle() == null) {
 
-	            mav.addObject(
-	                    "success",
-	                    success
-	            );
+            return new ModelAndView(
+                    "redirect:/broker/requisitions"
+            );
+        }
 
-	            return mav;
+        // ดึงการลงทะเบียนและรอบเพาะปลูก
+        CycleRegister register = requisition.getCycle();
+        CropCycle cycle = register.getCycle();
 
-	        } catch (IllegalArgumentException e) {
+        // ดึงข้อมูลเกษตรกร
+        Farmer farmer =
+                brokerRequisitionService.findFarmer(
+                        requisition
+                );
 
-	            return new ModelAndView(
-	                    "redirect:/broker/requisitions"
-	            );
-	        }
-	    }
+        if (farmer == null) {
+            return new ModelAndView(
+                    "redirect:/broker/requisitions"
+            );
+        }
+
+        // รูปภาพประกอบใบเบิก
+        List<String> requisitionImagePaths =
+                itemRequisitionImageService
+                        .findByRequisitionId(requisitionId)
+                        .stream()
+                        .map(ItemRequisitionImage::getImagePath)
+                        .toList();
+
+        // กำหนดเส้นทางย้อนกลับ
+        String backUrl;
+        boolean historyView = false;
+
+        if ("list".equalsIgnoreCase(from)) {
+
+            // มาจากหน้ารายการใบเบิกทั้งหมด
+            backUrl = "/broker/requisitions";
+
+        } else if (
+                "history".equalsIgnoreCase(from)
+                && "APPROVED".equalsIgnoreCase(
+                        register.getRegStatus()
+                )
+                && (
+                    "CLOSE".equalsIgnoreCase(
+                            cycle.getStatus()
+                    )
+                    || "COMPLETED".equalsIgnoreCase(
+                            cycle.getStatus()
+                    )
+                )
+        ) {
+
+            // มาจากหน้าประวัติการเพาะปลูก
+            historyView = true;
+
+            backUrl = "/broker/farmer/"
+                    + farmer.getFarmerId()
+                    + "/history/"
+                    + register.getRegisterId()
+                    + "?tab=requisition";
+
+            if (fromCycleId != null && fromCycleId > 0) {
+                backUrl += "&fromCycleId=" + fromCycleId;
+            }
+
+        } else {
+
+            // มาจากหน้าเกษตรกรที่อนุมัติแล้ว
+            backUrl = "/broker/cycle/"
+                    + cycle.getCyleId()
+                    + "/approved-farmer/"
+                    + farmer.getFarmerId()
+                    + "?tab=requisition";
+        }
+
+        // ส่งข้อมูลให้ JSP
+        ModelAndView mav =
+                new ModelAndView(
+                        "broker_requisition_detail"
+                );
+
+        mav.addObject("requisition", requisition);
+        mav.addObject("farmer", farmer);
+        mav.addObject("register", register);
+        mav.addObject("cycle", cycle);
+
+        mav.addObject(
+                "totalPrice",
+                brokerRequisitionService.calculateTotal(
+                        requisition
+                )
+        );
+
+        mav.addObject(
+                "requisitionImagePaths",
+                requisitionImagePaths
+        );
+
+        mav.addObject("backUrl", backUrl);
+        mav.addObject("historyView", historyView);
+        mav.addObject("from", from);
+        mav.addObject("success", success);
+
+        return mav;
+
+    } catch (IllegalArgumentException e) {
+
+        return new ModelAndView(
+                "redirect:/broker/requisitions"
+        );
+    }
+}
+
+
+
+	    /* =========================================================
+	     * REVIEW REQUISITION
+	     * ========================================================= */
 
 	    @PostMapping("/broker/requisition/review")
 	    public ModelAndView reviewRequisition(
+
 	            @RequestParam("requisitionId")
 	            int requisitionId,
+
 	            @RequestParam("decision")
 	            String decision,
+
+	            @RequestParam(
+	                    name = "brokerRemark",
+	                    required = false
+	            )
+	            String brokerRemark,
+
+	            @RequestParam(
+	                    name = "from",
+	                    required = false
+	            )
+	            String from,
+
 	            HttpSession session) {
+
+
+	        /* =====================================================
+	         * LOGIN
+	         * ===================================================== */
 
 	        if (session.getAttribute("brokerId") == null) {
 
@@ -1661,39 +3399,322 @@ public class PotatoWebController{
 	            );
 	        }
 
+
 	        try {
 
-	            brokerRequisitionService.review(
-	                    requisitionId,
-	                    decision
-	            );
+	            /* =================================================
+	             * REVIEW
+	             * ================================================= */
 
-	            String success;
+	            itemRequisitionService
+	                    .reviewRequisition(
+	                            requisitionId,
+	                            decision,
+	                            brokerRemark
+	                    );
 
-	            if ("APPROVED".equalsIgnoreCase(
-	                    decision)) {
 
-	                success = "approved";
+	            String result =
+	                    "APPROVED"
+	                            .equalsIgnoreCase(
+	                                    decision
+	                            )
+	                            ? "approved"
+	                            : "rejected";
 
-	            } else {
 
-	                success = "rejected";
-	            }
+	            /* =================================================
+	             * RETURN
+	             * ================================================= */
 
-	            return new ModelAndView(
+	            String redirectUrl =
 	                    "redirect:/broker/requisition/"
 	                    + requisitionId
 	                    + "?success="
-	                    + success
+	                    + result;
+
+
+	            if (from != null
+	                    && !from.trim().isEmpty()) {
+
+	                redirectUrl +=
+	                        "&from="
+	                        + from;
+	            }
+
+
+	            return new ModelAndView(
+	                    redirectUrl
+	            );
+
+
+	        } catch (IllegalArgumentException e) {
+
+
+	            String redirectUrl =
+	                    "redirect:/broker/requisition/"
+	                    + requisitionId
+	                    + "?success=error";
+
+
+	            if (from != null
+	                    && !from.trim().isEmpty()) {
+
+	                redirectUrl +=
+	                        "&from="
+	                        + from;
+	            }
+
+
+	            return new ModelAndView(
+	                    redirectUrl
+	            );
+	        }
+	    }
+	    
+	    @GetMapping("/logout")
+	    public ModelAndView farmerLogout(HttpSession session) {
+	        session.invalidate();
+	        return new ModelAndView("redirect:/");
+	    }
+	    
+	   
+	    
+	    @PostMapping("/farmer/crop-monitoring/save")
+	    public ModelAndView saveCropMonitoring(CropMonitoringForm form, HttpSession session) {
+
+	        Integer farmerId = (Integer) session.getAttribute("farmerId");
+
+	        if (farmerId == null) {
+	            return new ModelAndView("redirect:/");
+	        }
+
+	        CycleRegister register = cycleRegisterService.findById(form.getRegisterId())
+	                .orElse(null);
+
+	        if (register == null) {
+	            return new ModelAndView("redirect:/farmer/registered-cycles");
+	        }
+
+	        int cycleId = register.getCycle().getCyleId();
+
+	        try {
+	            cropMonitoringService.create(form, farmerId);
+
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycle/detail/" + cycleId
+	                            + "?monitorSuccess=true#crop-monitoring"
 	            );
 
 	        } catch (IllegalArgumentException e) {
 
+	            System.err.println("MONITORING VALIDATION ERROR: " + e.getMessage());
 	            return new ModelAndView(
-	                    "redirect:/broker/requisition/"
-	                    + requisitionId
-	                    + "?success=error"
+	                    "redirect:/farmer/registered-cycle/detail/" + cycleId
+	                            + "?monitorError=" + java.net.URLEncoder.encode(
+	                                    e.getMessage(),
+	                                    java.nio.charset.StandardCharsets.UTF_8
+	                            )
+	                            + "#crop-monitoring"
+	            );
+
+	        } catch (Exception e) {
+
+	            System.err.println("===== CROP MONITORING DATABASE ERROR =====");
+	            e.printStackTrace();
+
+	            Throwable cause = e;
+	            while (cause.getCause() != null) {
+	                cause = cause.getCause();
+	                System.err.println("CAUSE: " + cause.getClass().getName() + " : " + cause.getMessage());
+	            }
+
+	            return new ModelAndView(
+	                    "redirect:/farmer/registered-cycle/detail/" + cycleId
+	                            + "?monitorError=" + java.net.URLEncoder.encode(
+	                                    "ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบข้อมูลอีกครั้ง",
+	                                    java.nio.charset.StandardCharsets.UTF_8
+	                            )
+	                            + "#crop-monitoring"
 	            );
 	        }
 	    }
+	    
+	    @PostMapping("/broker/cycle/delete/{cycleId}")
+	    public ModelAndView deleteCycle(@PathVariable("cycleId") int cycleId, HttpSession session) {
+	        // ตรวจสอบสถานะการเข้าสู่ระบบของโบรกเกอร์
+	        if (session.getAttribute("brokerId") == null) {
+	            return new ModelAndView("redirect:/");
+	        }
+
+	        try {
+	            cropCycleService.deleteCascade(cycleId);
+	            return new ModelAndView("redirect:/broker/cycles?deleteSuccess=true");
+
+	        } catch (IllegalArgumentException e) {
+	            e.printStackTrace();
+	            return new ModelAndView("redirect:/broker/cycles?deleteError=notFound");
+
+	        } catch (Exception e) {
+	            e.printStackTrace();
+	            return new ModelAndView("redirect:/broker/cycles?deleteError=failed");
+	        }
+	    }
+	    
+	    @PostMapping("/broker/purchase/create")
+	    public ModelAndView createPurchase(
+	            @ModelAttribute PurchaseOrderForm form,
+	            @RequestParam("cycleId") int cycleId,
+	            @RequestParam("farmerId") int farmerId,
+	            HttpSession session) {
+
+	        if (session.getAttribute("brokerId") == null) {
+	            return new ModelAndView("redirect:/broker/login");
+	        }
+	        
+	        System.out.println("registerId = " + form.getRegisterId());
+	        System.out.println("purchaseDate = " + form.getPurchaseDate());
+	        System.out.println("quantity = " + form.getQuantity());
+	        System.out.println("wasteQuantity = " + form.getWasteQuantity());
+	        
+	        try {
+	            purchaseOrderService.createPurchase(form);
+
+	            return new ModelAndView("redirect:/broker/cycle/" 
+	                    + cycleId + "/approved-farmer/" + farmerId 
+	                    + "?purchaseSuccess=true");
+
+	        } catch (IllegalArgumentException e) {
+	            String message = java.net.URLEncoder.encode(
+	                    e.getMessage(), 
+	                    java.nio.charset.StandardCharsets.UTF_8
+	            );
+
+	            return new ModelAndView("redirect:/broker/cycle/" 
+	                    + cycleId + "/approved-farmer/" + farmerId 
+	                    + "?purchaseError=" + message);
+	        }
+	    }
+	    
+
+		@PostMapping("/broker/cycle/sale")
+		public ModelAndView createCycleSale(
+		        @ModelAttribute SaleForm form,
+		        BindingResult bindingResult,
+		        HttpSession session) {
+		
+		    if (session.getAttribute("brokerId") == null) {
+		        return new ModelAndView("redirect:/broker/login");
+		    }
+		
+		    String redirectUrl =
+		            "redirect:/broker/cycle/detail/" + form.getCycleId();
+		
+		    if (bindingResult.hasErrors()) {
+		
+		        String message = java.net.URLEncoder.encode(
+		                "กรุณาตรวจสอบจำนวนผลผลิต ราคาขาย และวันที่ขาย",
+		                java.nio.charset.StandardCharsets.UTF_8
+		        );
+		
+		        return new ModelAndView(
+		                redirectUrl + "?saleError=" + message
+		        );
+		    }
+		
+		    try {
+		
+		        saleService.createSale(form);
+		
+		        return new ModelAndView(
+		                redirectUrl + "?saleSuccess=true"
+		        );
+		
+		    } catch (IllegalArgumentException e) {
+		
+		        String message = java.net.URLEncoder.encode(
+		                e.getMessage(),
+		                java.nio.charset.StandardCharsets.UTF_8
+		        );
+		
+		        return new ModelAndView(
+		                redirectUrl + "?saleError=" + message
+		        );
+		    }
+		}
+
+	    
+	    @PostMapping("/broker/crop-monitoring/reply")
+	    public ModelAndView replyCropMonitoring(
+
+	            @RequestParam("monitoringId")
+	            int monitoringId,
+
+	            @RequestParam("cycleId")
+	            int cycleId,
+
+	            @RequestParam("farmerId")
+	            int farmerId,
+
+	            @RequestParam("brokerReply")
+	            String brokerReply,
+
+	            HttpSession session) {
+
+
+	        if (session.getAttribute("brokerId") == null) {
+
+	            return new ModelAndView(
+	                    "redirect:/broker/login"
+	            );
+	        }
+
+
+	        try {
+
+
+	            cropMonitoringService.replyByBroker(
+	                    monitoringId,
+	                    brokerReply
+	            );
+
+
+	            return new ModelAndView(
+
+	                    "redirect:/broker/cycle/"
+	                    + cycleId
+	                    + "/approved-farmer/"
+	                    + farmerId
+	                    + "?tab=monitoring"
+	                    + "&replySuccess=true"
+
+	            );
+
+
+	        } catch (IllegalArgumentException e) {
+
+
+	            return new ModelAndView(
+
+	                    "redirect:/broker/cycle/"
+	                    + cycleId
+	                    + "/approved-farmer/"
+	                    + farmerId
+	                    + "?tab=monitoring"
+	                    + "&replyError="
+	                    + java.net.URLEncoder.encode(
+	                            e.getMessage(),
+	                            java.nio.charset.StandardCharsets.UTF_8
+	                    )
+
+	            );
+	        }
+	    }
+	    
+	    
+	   
+	    
 }
+
+
+

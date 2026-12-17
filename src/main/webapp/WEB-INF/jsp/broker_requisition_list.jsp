@@ -1,419 +1,261 @@
 <%@ page language="java"
          contentType="text/html; charset=UTF-8"
          pageEncoding="UTF-8"%>
-
-<%@ taglib prefix="c"
-           uri="http://java.sun.com/jsp/jstl/core"%>
-
-<%@ taglib prefix="fmt"
-           uri="http://java.sun.com/jsp/jstl/fmt"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายการใบเบิกของเกษตรกร - Potato Smart Farm</title>
 
-<title>รายการใบเบิกของเกษตรกร</title>
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="preconnect"
-      href="https://fonts.googleapis.com">
+    <!-- Bootstrap & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<link rel="preconnect"
-      href="https://fonts.gstatic.com"
-      crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap"
-      rel="stylesheet">
-
-<link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<link rel="stylesheet"
-      href="${pageContext.request.contextPath}/css/broker_requisition.css">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/broker_navbar.css?v=2">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/broker_requisition.css">
+    <script defer src="${pageContext.request.contextPath}/js/broker_navbar.js?v=2"></script>
 </head>
 
-<body>
+<body class="broker-req-list-page">
 
-<nav class="navbar">
+<!-- Navbar -->
+<jsp:include page="/WEB-INF/jsp/fragments/broker_navbar.jsp">
+    <jsp:param name="activePage" value="requisition"/>
+</jsp:include>
 
-    <div class="logo-section">
+<main class="page-container">
 
-        <div class="logo-icon">
-            <i class="fa-solid fa-seedling"></i>
-        </div>
-
-        <div>
-            <b>Potato Broker</b>
-            <small>ระบบจัดการมันฝรั่ง</small>
-        </div>
-
-    </div>
-
-    <ul class="menu">
-
-        <li>
-            <a href="${pageContext.request.contextPath}/broker/home" >
-                <i class="fa-solid fa-house"></i>
-                หน้าแรก
-            </a>
-        </li>
-
-        <li>
-            <a href="${pageContext.request.contextPath}/broker/cycles">
-                <i class="fa-solid fa-calendar-days"></i>
-                รอบเพาะปลูก
-            </a>
-        </li>
-
-        <li>
-            <a class="active"
-               href="${pageContext.request.contextPath}/broker/requisitions">
-
-                <i class="fa-solid fa-file-lines"></i>
-                ใบเบิก
-            </a>
-        </li>
-
-    </ul>
-
-    <div class="broker-section">
-
-        <div class="broker-avatar">
-            <i class="fa-solid fa-user-tie"></i>
-        </div>
-
-        <div>
-            <b>${firstname} ${lastname}</b>
-
-            <a href="${pageContext.request.contextPath}/logout">
-                ออกจากระบบ
-            </a>
-        </div>
-
-    </div>
-
-</nav>
-
-<main class="page">
-
+    <!-- Page Header -->
     <header class="page-header">
-
         <div class="header-left">
-
-            <div class="page-icon">
+            <div class="header-icon-box">
                 <i class="fa-solid fa-file-signature"></i>
             </div>
-
             <div>
+                <span class="sub-badge">REQUISITION MANAGEMENT</span>
                 <h1>รายการใบเบิกของเกษตรกร</h1>
-
-                <p>
-                    ตรวจสอบและพิจารณาใบเบิกยาและสารเคมี
-                </p>
+                <p>ตรวจสอบ ติดตามสถานะ และพิจารณาอนุมัติใบเบิกปัจจัยการผลิต ปุ๋ย และสารเคมี</p>
             </div>
-
         </div>
-
     </header>
 
+    <!-- Notification Alerts -->
     <c:if test="${success eq 'approved'}">
-
-        <div class="alert success-alert">
+        <div class="custom-alert-banner success">
             <i class="fa-solid fa-circle-check"></i>
-            อนุมัติใบเบิกเรียบร้อยแล้ว
+            <div>
+                <strong>อนุมัติใบเบิกเรียบร้อยแล้ว</strong>
+                <span>ระบบได้ปรับปรุงสถานะและตัดยอดปัจจัยการผลิตเรียบร้อย</span>
+            </div>
         </div>
-
     </c:if>
 
     <c:if test="${success eq 'rejected'}">
-
-        <div class="alert reject-alert">
+        <div class="custom-alert-banner error">
             <i class="fa-solid fa-circle-xmark"></i>
-            ปฏิเสธใบเบิกเรียบร้อยแล้ว
+            <div>
+                <strong>ปฏิเสธใบเบิกเรียบร้อยแล้ว</strong>
+                <span>ระบบบันทึกสถานะไม่อนุมัติคำขอเบิกรายการนี้เรียบร้อย</span>
+            </div>
         </div>
-
     </c:if>
 
+    <!-- Filter & Search Card -->
     <section class="filter-card">
-
-        <div class="filter-heading">
-
-            <i class="fa-solid fa-filter"></i>
-
-            <div>
-                <h2>ค้นหาและกรองข้อมูล</h2>
-                <p>เลือกแสดงใบเบิกตามรอบและสถานะ</p>
+        <div class="filter-card-head">
+            <div class="filter-title-group">
+                <div class="filter-icon">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+                <div>
+                    <h4>ค้นหาและคัดกรองใบเบิก</h4>
+                    <p>กรองแสดงใบเบิกตามรอบเพาะปลูกและสถานะการพิจารณา</p>
+                </div>
             </div>
 
+            <div class="result-badge">
+                พบทั้งหมด <b>${total}</b> รายการ
+            </div>
         </div>
 
         <form method="get"
               action="${pageContext.request.contextPath}/broker/requisitions"
-              class="filter-form">
+              class="filter-form-grid">
 
-            <div class="form-field">
+            <div class="form-field-item">
+                <label for="cycleId">รอบการเพาะปลูก</label>
+                <div class="select-wrap">
+                    <i class="fa-solid fa-seedling select-icon text-success"></i>
+                    <select id="cycleId" name="cycleId" class="custom-select">
+                        <option value="">-- แสดงทุกรอบเพาะปลูก --</option>
+                        <c:forEach items="${cycles}" var="cycle">
+                            <option value="${cycle.cyleId}"
+                                <c:if test="${selectedCycleId eq cycle.cyleId}">selected</c:if>>
+                                ${cycle.cycleName}
+                            </option>
+                        </c:forEach>
+                    </select>
+                </div>
+            </div>
 
-                <label for="cycleId">
-                    รอบเพาะปลูก
-                </label>
-
-                <select id="cycleId"
-                        name="cycleId">
-
-                    <option value="">
-                        ทุกรอบเพาะปลูก
-                    </option>
-
-                    <c:forEach items="${cycles}"
-                               var="cycle">
-
-                        <option value="${cycle.cyleId}"
-                            <c:if test="${selectedCycleId eq cycle.cyleId}">
-                                selected
-                            </c:if>>
-
-                            ${cycle.cycleName}
+            <div class="form-field-item">
+                <label for="status">สถานะใบเบิก</label>
+                <div class="select-wrap">
+                    <i class="fa-solid fa-tag select-icon"></i>
+                    <select id="status" name="status" class="custom-select">
+                        <option value="">-- แสดงทุกสถานะ --</option>
+                        <option value="SUBMITTED" <c:if test="${selectedStatus eq 'SUBMITTED'}">selected</c:if>>
+                            รอพิจารณา (Submitted)
                         </option>
-
-                    </c:forEach>
-
-                </select>
-
+                        <option value="APPROVED" <c:if test="${selectedStatus eq 'APPROVED'}">selected</c:if>>
+                            อนุมัติแล้ว (Approved)
+                        </option>
+                        <option value="REJECTED" <c:if test="${selectedStatus eq 'REJECTED'}">selected</c:if>>
+                            ไม่อนุมัติ (Rejected)
+                        </option>
+                    </select>
+                </div>
             </div>
 
-            <div class="form-field">
-
-                <label for="status">
-                    สถานะใบเบิก
-                </label>
-
-                <select id="status"
-                        name="status">
-
-                    <option value="">
-                        ทุกสถานะ
-                    </option>
-
-                    <option value="SUBMITTED"
-                        <c:if test="${selectedStatus eq 'SUBMITTED'}">
-                            selected
-                        </c:if>>
-
-                        รอพิจารณา
-                    </option>
-
-                    <option value="APPROVED"
-                        <c:if test="${selectedStatus eq 'APPROVED'}">
-                            selected
-                        </c:if>>
-
-                        อนุมัติแล้ว
-                    </option>
-
-                    <option value="REJECTED"
-                        <c:if test="${selectedStatus eq 'REJECTED'}">
-                            selected
-                        </c:if>>
-
-                        ไม่อนุมัติ
-                    </option>
-
-                </select>
-
+            <div class="form-action-buttons">
+                <button type="submit" class="btn-filter-submit">
+                    <i class="fa-solid fa-magnifying-glass"></i> แสดงผล
+                </button>
+                <a href="${pageContext.request.contextPath}/broker/requisitions" class="btn-filter-clear">
+                    ล้างตัวกรอง
+                </a>
             </div>
-
-            <button type="submit"
-                    class="filter-button">
-
-                <i class="fa-solid fa-magnifying-glass"></i>
-                แสดงผล
-            </button>
-
-            <a href="${pageContext.request.contextPath}/broker/requisitions"
-               class="clear-button">
-
-                ล้างตัวกรอง
-            </a>
-
         </form>
-
     </section>
 
-    <div class="result-header">
-
-        <span>
-            พบทั้งหมด
-            <b>${total}</b>
-            รายการ
-        </span>
-
-    </div>
-
-    <section class="table-card">
-
+    <!-- Requisition List Table -->
+    <section class="table-container-card">
         <div class="table-wrapper">
-
             <table class="requisition-table">
-
                 <thead>
                     <tr>
-                        <th>เลขที่ใบเบิก</th>
-                        <th>เกษตรกร</th>
-                        <th>รอบเพาะปลูก</th>
-                        <th>วันที่ส่ง</th>
-                        <th>จำนวนรายการ</th>
-                        <th>ยอดรวม</th>
-                        <th>สถานะ</th>
-                        <th class="text-right">จัดการ</th>
+                        <th style="width: 14%;">เลขที่ใบเบิก</th>
+                        <th style="width: 20%;">เกษตรกรผู้เบิก</th>
+                        <th style="width: 20%;">รอบเพาะปลูก</th>
+                        <th style="width: 13%;">วันที่ยื่นเรื่อง</th>
+                        <th style="width: 10%;" class="text-center">จำนวน</th>
+                        <th style="width: 11%;" class="text-end">ยอดรวม</th>
+                        <th style="width: 12%;" class="text-center">สถานะ</th>
+                        <th style="width: 10%;" class="text-end">การจัดการ</th>
                     </tr>
                 </thead>
-
                 <tbody>
-
                     <c:choose>
-
                         <c:when test="${not empty requisitions}">
-
-                            <c:forEach items="${requisitions}"
-                                       var="req">
-
+                            <c:forEach items="${requisitions}" var="req">
                                 <tr>
-
+                                    <!-- Requisition Code -->
                                     <td>
-
-                                        <div class="requisition-code">
-
-                                            <div class="table-icon">
+                                        <div class="code-badge-cell">
+                                            <div class="code-icon">
                                                 <i class="fa-solid fa-file-lines"></i>
                                             </div>
-
-                                            <b>
-                                                REQ${req.requisitionId}
-                                            </b>
-
+                                            <strong>REQ${req.requisitionId}</strong>
                                         </div>
-
                                     </td>
 
+                                    <!-- Farmer Name & Phone -->
                                     <td>
-
-                                        <b>${req.farmerName}</b>
-
-                                        <small>
-                                            ${req.phoneNumber}
-                                        </small>
-
+                                        <div class="farmer-meta-cell">
+                                            <strong class="farmer-name">${req.farmerName}</strong>
+                                            <small><i class="fa-solid fa-phone me-1 text-success"></i>${req.phoneNumber}</small>
+                                        </div>
                                     </td>
 
+                                    <!-- Cycle Name -->
                                     <td>
-                                        ${req.cycleName}
+                                        <span class="cycle-text">${req.cycleName}</span>
                                     </td>
 
+                                    <!-- Submit Date -->
                                     <td>
-                                        ${req.submitDate}
+                                        <span class="date-text">${req.submitDate}</span>
                                     </td>
 
-                                    <td>
-                                        ${req.detailCount} รายการ
+                                    <!-- Item Count -->
+                                    <td class="text-center">
+                                        <span class="item-count-pill">${req.detailCount} รายการ</span>
                                     </td>
 
-                                    <td class="money-text">
-
-                                        ฿<fmt:formatNumber
-                                            value="${req.totalPrice}"
-                                            pattern="#,##0.00"/>
-
+                                    <!-- Total Amount -->
+                                    <td class="text-end">
+                                        <strong class="money-text">
+                                            ฿<fmt:formatNumber value="${req.totalPrice}" pattern="#,##0.00"/>
+                                        </strong>
                                     </td>
 
-                                    <td>
-
+                                    <!-- Status -->
+                                    <td class="text-center">
                                         <c:choose>
-
                                             <c:when test="${req.status eq 'SUBMITTED'}">
-
-                                                <span class="status submitted">
-                                                    รอพิจารณา
+                                                <span class="status-badge submitted">
+                                                    <i class="fa-solid fa-clock"></i> รอพิจารณา
                                                 </span>
-
                                             </c:when>
-
                                             <c:when test="${req.status eq 'APPROVED'}">
-
-                                                <span class="status approved">
-                                                    อนุมัติแล้ว
+                                                <span class="status-badge approved">
+                                                    <i class="fa-solid fa-circle-check"></i> อนุมัติแล้ว
                                                 </span>
-
                                             </c:when>
-
                                             <c:when test="${req.status eq 'REJECTED'}">
-
-                                                <span class="status rejected">
-                                                    ไม่อนุมัติ
+                                                <span class="status-badge rejected">
+                                                    <i class="fa-solid fa-circle-xmark"></i> ไม่อนุมัติ
                                                 </span>
-
                                             </c:when>
-
                                             <c:otherwise>
-
-                                                <span class="status draft">
-                                                    ${req.status}
-                                                </span>
-
+                                                <span class="status-badge draft">${req.status}</span>
                                             </c:otherwise>
-
                                         </c:choose>
-
                                     </td>
 
-                                    <td class="text-right">
-
+                                    <!-- Action Button -->
+                                    <td class="text-end">
                                         <a href="${pageContext.request.contextPath}/broker/requisition/${req.requisitionId}"
-                                           class="detail-button">
-
+                                           class="btn-table-action"
+                                           title="ตรวจสอบและพิจารณาใบเบิก">
                                             <i class="fa-regular fa-eye"></i>
-                                            ดูรายละเอียด
+                                            <span>ตรวจสอบ</span>
                                         </a>
-
                                     </td>
-
                                 </tr>
-
                             </c:forEach>
-
                         </c:when>
 
                         <c:otherwise>
-
                             <tr>
-                                <td colspan="8"
-                                    class="empty-table">
-
-                                    <div class="empty-icon">
+                                <td colspan="8" class="empty-table-cell">
+                                    <div class="empty-state-content">
                                         <i class="fa-solid fa-file-circle-xmark"></i>
+                                        <h3>ไม่พบข้อมูลใบเบิก</h3>
+                                        <p>ยังไม่มีรายการใบเบิกที่ตรงกับเงื่อนไขการค้นหาหรือรอบที่เลือก</p>
                                     </div>
-
-                                    <h3>ไม่พบข้อมูลใบเบิก</h3>
-
-                                    <p>
-                                        ยังไม่มีใบเบิกที่ตรงกับเงื่อนไขที่เลือก
-                                    </p>
-
                                 </td>
                             </tr>
-
                         </c:otherwise>
-
                     </c:choose>
-
                 </tbody>
-
             </table>
-
         </div>
-
     </section>
 
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

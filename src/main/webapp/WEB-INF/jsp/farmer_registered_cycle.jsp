@@ -25,54 +25,23 @@
 <link rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-<link rel="stylesheet"
-      href="${pageContext.request.contextPath}/css/farmer_registered_cycle.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_registered_cycle.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_navbar.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_footer.css?v=1">
+<script src="${pageContext.request.contextPath}/js/farmer_navbar.js"> </script>
 </head>
+
 
 <body>
 
-    <nav class="navbar">
-        <div class="logo-section">
-            <i class="fa-solid fa-seedling"></i>
-            <span>Potato Farmer</span>
-        </div>
+<jsp:include
+    page="/WEB-INF/jsp/fragments/farmer_navbar.jsp">
 
-        <ul class="menu">
-            <li>
-                <a href="${pageContext.request.contextPath}/farmer/home">
-                    <i class="fa-solid fa-house"></i> หน้าแรก
-                </a>
-            </li>
-            <li>
-                <a href="${pageContext.request.contextPath}/farmer/cycles">
-                    <i class="fa-solid fa-calendar-days"></i> รอบเพาะปลูก
-                </a>
-            </li>
-            <li>
-                <a href="${pageContext.request.contextPath}/farmer/registered-cycles" class="active">
-                    <i class="fa-solid fa-clipboard-check"></i> รอบที่ลงทะเบียน
-                </a>
-            </li>
-             <li>
-        	<a href="${pageContext.request.contextPath}/farmer/requisitions" >
-		        <i class="fa-solid fa-file-circle-plus"></i>
-		        ใบเบิก
-	    	</a>
-        </li>
-        </ul>
+    <jsp:param
+        name="activePage"
+        value="registered-cycle"/>
 
-        <div class="user-section">
-            <div class="user-avatar">
-                <a href="${pageContext.request.contextPath}/farmer/profile">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-            </div>
-            <div class="user-info">
-                <span>${firstname} ${lastname}</span>
-                <a href="${pageContext.request.contextPath}/logout">ออกจากระบบ</a>
-            </div>
-        </div>
-    </nav>
+</jsp:include>
 
 <main class="page">
 
@@ -316,7 +285,7 @@
                                 สามารถเลือกรอบที่เปิดรับสมัครและลงทะเบียนพื้นที่ได้
                             </p>
 
-                            <a href="${pageContext.request.contextPath}/farmer/cycles"
+                            <a href="${pageContext.request.contextPath}/farmer/home"
                                class="empty-button">
 
                                 ดูรอบเพาะปลูก
@@ -337,6 +306,6 @@
     </c:choose>
 
 </main>
-
+<jsp:include page="/WEB-INF/jsp/fragments/farmer_footer.jsp"/>
 </body>
 </html>

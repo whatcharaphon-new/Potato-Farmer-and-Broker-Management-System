@@ -25,8 +25,8 @@ public class Sale {
 	    @Column(precision = 10, scale = 2, nullable = false)
 	    private BigDecimal  revenue;
 
-	    @OneToOne
-	    @JoinColumn(name = "cycle_id")
+	    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+	    @JoinColumn(name = "cycle_id", nullable = false)
 	    private CropCycle cycle;
 	    
 	    public Sale() {}

@@ -3,163 +3,118 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>เข้าสู่ระบบเกษตรกร - Potato Smart Farm</title>
 
-<title>Farmer Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/css/farmer_login.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap" rel="stylesheet">
-
-
-<style>
-
-</style>
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/farmer_login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
-<div class="container-fluid login-container">
-    <div class="row h-100">
 
-        <div class="col-lg-6 left-panel">
+<div class="login-wrapper">
+    <div class="background-overlay"></div>
 
-            <div class="login-box">
+    <a href="${pageContext.request.contextPath}/" class="back-home-btn">
+        <i class="fa-solid fa-arrow-left"></i> กลับหน้าหลัก
+    </a>
 
-                <h1 class="text-center mb-2">เข้าสู่ระบบ</h1>
+    <div class="login-glass-card">
+        <div class="brand-header">
+            <div class="icon-circle">
+                <i class="fa-solid fa-seedling"></i>
+            </div>
+            <span class="brand-badge">POTATO SMART FARM</span>
+            <h1>เข้าสู่ระบบเกษตรกร</h1>
+            <p>ระบบจัดการและติดตามรอบเพาะปลูกมันฝรั่ง</p>
+        </div>
 
-                <p class="text-center mb-5">
-                    ระบบจัดการบริหารโบรกเกอร์และเกษตรกรมันฝรั่ง
-                </p>
-             
-                <form action="${pageContext.request.contextPath}/doLogin"
-                      method="post">
+        <c:if test="${not empty error}">
+            <div class="alert-custom-error">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>${error}</span>
+            </div>
+        </c:if>
 
-                    <div class="mb-3">
-                        <label class="form-label">
-                            ชื่อผู้ใช้
-                        </label>
+        <form action="${pageContext.request.contextPath}/doLogin" method="post" class="login-form">
+            <div class="form-group mb-3">
+                <label class="form-label">ชื่อผู้ใช้ (Username)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user field-icon"></i>
+                    <input type="text"
+                           name="userName"
+                           maxlength="50"
+                           class="form-control custom-input"
+                           placeholder="เช่น somchai_farm"
+                           required>
+                </div>
+            </div>
 
-                        <input type="text"
-                               name="userName"
-                               maxlength="50"
-                               class="form-control"
-                               placeholder="กรอกชื่อผู้ใช้"
-                               required>
-                    </div>
-
-	              <div class="mb-3">
-				    <label class="form-label">รหัสผ่าน</label>
-				
-				    <div class="input-group">
-				        <input type="password"
-				               id="password"
-				               name="password"
-				               class="form-control"
-				               placeholder="กรอกรหัสผ่าน"
-				               required>
-				
-				        <button class="btn btn-outline-secondary"
-				                type="button"
-				                onclick="togglePassword()">
-				            👁
-				        </button>
-				    </div>
-					</div>
-
-                    <div class="d-flex justify-content-between mb-4">
-              
-                    </div>
-                    
-					<c:if test="${not empty error}">
-					    <div class="alert alert-danger">
-					        ${error}
-					    </div>
-					</c:if>
-                    <button type="submit"
-                            class="btn btn-login text-white w-100">
-                        เข้าสู่ระบบ
+            <div class="form-group mb-4">
+                <label class="form-label">รหัสผ่าน (Password)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock field-icon"></i>
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           class="form-control custom-input"
+                           placeholder="กรอกรหัสผ่านของคุณ"
+                           required>
+                    <button class="toggle-password-btn" type="button" onclick="togglePassword()">
+                        <i class="fa-regular fa-eye" id="toggleIcon"></i>
                     </button>
-
-                </form>
-
-                <div class="text-center mt-4">
-                    ยังไม่มีบัญชี?
-                    <a href="${pageContext.request.contextPath}/register"
-                       class="text-success fw-bold text-decoration-none">
-                        สมัครสมาชิก
-                    </a>
                 </div>
-
-                <hr class="my-4">
-
-                <div class="text-center">
-                    <a href="${pageContext.request.contextPath}/broker/login"
-                       class="text-primary text-decoration-none">
-                        เข้าสู่ระบบสำหรับโบรกเกอร์ →
-                    </a>
-                </div>
-
             </div>
 
+            <button type="submit" class="btn-login-submit">
+                <span>เข้าสู่ระบบ</span>
+                <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+        </form>
+
+        <div class="register-prompt">
+            <span>ยังไม่มีบัญชีเกษตรกร?</span>
+            <a href="${pageContext.request.contextPath}/register">
+                ลงทะเบียนใหม่ที่นี่ <i class="fa-solid fa-chevron-right"></i>
+            </a>
         </div>
 
-        <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center right-panel">
+        <div class="divider-line">
+            <span>หรือ</span>
+        </div>
 
-            <div class="right-content">
-
-                <div class="icon-circle mb-4">
-                     <i class="fa-solid fa-seedling"></i>
-                </div>
-
-                <h1 class="fw-bold mb-4">
-                    ระบบจัดการบริหาร<br>
-                    โบรกเกอร์และเกษตรกรมันฝรั่ง
-                </h1>
-
-                <p class="fs-5">
-                    เชื่อมโยงเกษตรกรและโบรกเกอร์
-                    เพื่อการบริหารจัดการที่มีประสิทธิภาพ
-                </p>
-
-                <div class="row mt-5">
-
-                    <div class="col-4 stat">
-                        <h2>1,200+</h2>
-                        <p>เกษตรกร</p>
-                    </div>
-
-                    <div class="col-4 stat">
-                        <h2>350+</h2>
-                        <p>โบรกเกอร์</p>
-                    </div>
-
-                    <div class="col-4 stat">
-                        <h2>5,000+</h2>
-                        <p>ตัน/ปี</p>
-                    </div>
-
-                </div>
-
+        <div class="broker-switch-card">
+            <div class="broker-switch-info">
+                <i class="fa-solid fa-briefcase"></i>
+                <span>สำหรับโบรกเกอร์</span>
             </div>
-
+            <a href="${pageContext.request.contextPath}/broker/login" class="broker-switch-btn">
+                เข้าสู่ระบบ
+            </a>
         </div>
-
     </div>
 </div>
-</body>
+
 <script>
 function togglePassword() {
-    const password = document.getElementById("password");
+    const passwordInput = document.getElementById("password");
+    const toggleIcon = document.getElementById("toggleIcon");
 
-    if(password.type === "password"){
-        password.type = "text";
-    }else{
-        password.type = "password";
+    if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        toggleIcon.classList.remove("fa-eye");
+        toggleIcon.classList.add("fa-eye-slash");
+    } else {
+        passwordInput.type = "password";
+        toggleIcon.classList.remove("fa-eye-slash");
+        toggleIcon.classList.add("fa-eye");
     }
 }
 </script>
+</body>
 </html>

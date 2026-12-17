@@ -7,6 +7,7 @@ public class RequisitionFormDTO {
 
     private Integer requisitionId;
     private Integer registerId;
+    private String cause;
 
     private List<RequisitionDetailFormDTO> details =
             new ArrayList<>();
@@ -14,7 +15,15 @@ public class RequisitionFormDTO {
     public RequisitionFormDTO() {
     }
 
-    public Integer getRequisitionId() {
+    public String getCause() {
+		return cause;
+	}
+
+	public void setCause(String cause) {
+		this.cause = cause;
+	}
+
+	public Integer getRequisitionId() {
         return requisitionId;
     }
 

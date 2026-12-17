@@ -167,5 +167,26 @@ public interface CycleRegisterRepository
     	        @Param("registerId") int registerId
     	);
     
+    @Query("""
+    	    SELECT cr
+    	    FROM CycleRegister cr
+    	    WHERE cr.cycle.cyleId = :cycleId
+    	      AND cr.regStatus = :status
+    	""")
+    	List<CycleRegister> findByCycleIdAndStatus(
+    	        @Param("cycleId") int cycleId,
+    	        @Param("status") String status
+    	);
+    
+    
+       @Query("""
+		           SELECT DISTINCT cr FROM CycleRegister cr
+		           JOIN cr.farmlands f
+		           WHERE f.landId = :landId
+		           ORDER BY cr.registerDate DESC, cr.registerId DESC
+		           """)
+		    List<CycleRegister> findByFarmlandLandIdOrderByRegisterDateDesc(
+		            @Param("landId") int landId);
+    
     
 }

@@ -30,7 +30,9 @@ public class CycleRegister {
 
 	    @Column(length = 20, nullable =  false)
 	    private String regStatus;
-
+	    
+	    @Column(length = 500)
+	    private String brokerRemark;
 	    @ManyToOne
 	    @JoinColumn(name = "cycle_id",nullable = false)
 	    private CropCycle cycle;
@@ -108,6 +110,14 @@ public class CycleRegister {
 	public void setScheduledHarvestDate(LocalDate scheduledHarvestDate) {
 		this.scheduledHarvestDate = scheduledHarvestDate;
 	}
+	
+	public String getBrokerRemark() {
+        return brokerRemark;
+    }
+
+    public void setBrokerRemark(String brokerRemark) {
+        this.brokerRemark = brokerRemark;
+    }
 	
 	
 	

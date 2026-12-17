@@ -76,10 +76,19 @@ public class FarmerNotificationService {
                         notificationId,
                         farmerId
                     )
-                    .orElseThrow();
+                    .orElseThrow(() ->
+                        new IllegalArgumentException(
+                            "ไม่พบการแจ้งเตือน"
+                        )
+                    );
 
-        notification.setReadStatus(true);
+        if (!notification.isReadStatus()) {
 
-        return repository.save(notification);
+            notification.setReadStatus(true);
+
+            repository.save(notification);
+        }
+
+        return notification;
     }
 }

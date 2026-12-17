@@ -2,6 +2,8 @@ package com.springboot.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.*;
 
@@ -42,9 +44,10 @@ public class CropCycle {
     @Column(length = 20,nullable = false)
 	private String potatoType;
     
-    @OneToOne(mappedBy = "cycle")
-    private Sale sales;
+    @OneToMany(mappedBy = "cycle", fetch = FetchType.LAZY)
+    private List<Sale> sales = new ArrayList<>();
     
+
 	public CropCycle() {}
 	public CropCycle(int cyleId, String cycleName, BigDecimal purchasePrice, LocalDate openRegDate, LocalDate endRegDate, LocalDate plantDate,
 			LocalDate harvestDate, LocalDate endHarvestDate, int maxpeople, String status, String potatoType) {
@@ -127,7 +130,12 @@ public class CropCycle {
 	public void setPotatoType(String potatoType) {
 		this.potatoType = potatoType;
 	}
-	
+	public List<Sale> getSales() {
+		return sales;
+	}
+	public void setSales(List<Sale> sales) {
+		this.sales = sales;
+	}
 	
 
 }

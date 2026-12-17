@@ -1,100 +1,323 @@
-@charset "UTF-8";
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+:root {
+    --broker-blue: #1d4ed8;
+    --broker-blue-hover: #1e40af;
+    --broker-blue-light: #2563eb;
+    --input-bg: #f0f4ff;
+    --dark-slate: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #dbeafe;
 }
 
-body{
-    height:100vh;
-    overflow:hidden;
-	font-family:"Noto Sans Thai",sans-serif;}
-
-.login-container{
-    height:100vh;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Noto Sans Thai", sans-serif;
 }
 
-.left-panel{
-    background:#fff;
-    display:flex;
-    justify-content:center;
-    align-items:center;
+/* พื้นหลังรูปมันฝรั่ง */
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: url('/images/hero/farm-1.jpg') center center / cover no-repeat;
+    background-attachment: fixed;
+    position: relative;
+    padding: 24px;
 }
 
-.login-box{
-    width:100%;
-    max-width:420px;
+/* Gradient Overlay แสงสีฟ้า (ซ้าย) ตัดกับ สีส้ม (ขวา) */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+        115deg,
+        rgba(15, 60, 150, 0.90) 0%,
+        rgba(29, 78, 216, 0.70) 35%,
+        rgba(234, 88, 12, 0.40) 70%,
+        rgba(194, 65, 12, 0.85) 100%
+    );
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 1;
 }
 
-.login-box h1{
-    font-weight:700;
-    color:#0f172a;
+/* =========================================================
+   BACK BUTTON (มุมซ้ายบน)
+========================================================= */
+.btn-back-home {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 30px;
+    transition: all 0.2s ease;
 }
 
-.login-box p{
-    color:#6b7280;
+.btn-back-home:hover {
+    background: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    transform: translateX(-3px);
 }
 
-.form-control{
-    height:50px;
-    border-radius:10px;
+/* =========================================================
+   LOGIN CARD
+========================================================= */
+.login-wrapper {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
 }
 
-.btn-login{
-    height:50px;
-    background:#0d6efd;
-    border:none;
-    border-radius:10px;
-    font-weight:600;
+.login-card {
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 38px 32px 30px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
 }
 
-.btn-login:hover{
-    background:#0b5ed7;
+/* Header & Logo */
+.logo-icon-box {
+    width: 58px;
+    height: 58px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
+    margin-bottom: 12px;
 }
 
-/* RIGHT PANEL */
-
-.right-panel{
-    position:relative;
-    background:url('/images/farm_image.avif')
-              center center/cover;
+.system-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--broker-blue);
+    background: #eff6ff;
+    padding: 3px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    border: 1px solid #bfdbfe;
 }
 
-.right-panel::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:rgba(13,110,253,0.85);
+.login-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--dark-slate);
+    margin-bottom: 3px;
 }
 
-.right-content{
-    position:relative;
-    z-index:2;
-    color:white;
-    text-align:center;
-    max-width:600px;
+.login-subtitle {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
 }
 
-.icon-circle{
-    width:100px;
-    height:100px;
-    border-radius:50%;
-    background:rgba(255,255,255,.15);
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    margin:auto;
-
-    font-size:40px;
+/* =========================================================
+   FORM CONTROLS
+========================================================= */
+.form-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+    display: block;
+    text-align: left;
 }
 
-.stat{
-    text-align:center;
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
 }
 
-.stat h2{
-    font-weight:700;
+.input-icon {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    font-size: 14px;
+    pointer-events: none;
 }
+
+.custom-input {
+    height: 46px;
+    padding: 8px 14px 8px 42px;
+    background: var(--input-bg);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: var(--dark-slate);
+    transition: 0.2s ease;
+}
+
+.custom-input.has-toggle {
+    padding-right: 44px;
+}
+
+.custom-input:focus {
+    background: #ffffff;
+    border-color: var(--broker-blue-light);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.btn-toggle-eye {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.btn-toggle-eye:hover {
+    color: var(--dark-slate);
+}
+
+/* Submit Button */
+.btn-submit {
+    width: 100%;
+    height: 46px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.35);
+    transition: all 0.2s ease;
+    margin-top: 4px;
+}
+
+.btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(29, 78, 216, 0.45);
+}
+
+/* Divider */
+.divider-text {
+    position: relative;
+    text-align: center;
+    margin: 20px 0 16px;
+}
+
+.divider-text::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #f1f5f9;
+}
+
+.divider-text span {
+    position: relative;
+    background: #ffffff;
+    padding: 0 12px;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+/* Switch Role Box */
+.switch-role-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 14px;
+}
+
+.switch-role-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #475569;
+    font-weight: 700;
+}
+
+.switch-role-info i {
+    color: #16a34a;
+    font-size: 14px;
+}
+
+.btn-switch-role {
+    background: #16a34a;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: 0.2s ease;
+}
+
+.btn-switch-role:hover {
+    background: #15803d;
+    color: #ffffff;
+}
+
+/* Error Alert */
+.alert-error-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px 20px 24px;
+    }
+    .btn-back-home {
+        top: 16px;
+        left: 16px;
+        font-size: 12px;
+        padding: 6px 14px;
+    }
+}	

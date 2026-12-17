@@ -4,9 +4,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.time.YearMonth;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.springboot.dto.RequisitionDetailFormDTO;
 import com.springboot.dto.RequisitionFormDTO;
@@ -24,6 +25,10 @@ public class ItemRequisitionService {
     private static final String DRAFT = "DRAFT";
     private static final String SUBMITTED = "SUBMITTED";
     private static final String CHEMICAL = "CHEMICAL";
+    private static final int MONTHLY_REQUISITION_LIMIT = 4;
+    private static final String APPROVED = "APPROVED";
+    private static final String REJECTED = "REJECTED";
+    private static final String INITIAL_ALLOCATION = "INITIAL_ALLOCATION";
 
     private final ItemRequisitionRepository requisitionRepository;
     private final CycleRegisterRepository cycleRegisterRepository;
@@ -84,27 +89,54 @@ public class ItemRequisitionService {
             RequisitionFormDTO form,
             int farmerId) {
 
-    	CycleRegister register =
-    	        findApprovedProgressRegister(
-    	                form.getRegisterId(),
-    	                farmerId
-    	        );
+        CycleRegister register =
+                findApprovedProgressRegister(
+                        form.getRegisterId(),
+                        farmerId
+                );
 
-        validateDetails(form.getDetails());
+
+        validateDetails(
+                form.getDetails(),
+                form.getCause()
+        );
+
 
         ItemRequisition requisition =
                 new ItemRequisition();
 
-        requisition.setCycle(register);
-        requisition.setStatus(DRAFT);
-        requisition.setSubmitDate(LocalDate.now());
+
+        requisition.setCycle(
+                register
+        );
+
+
+        requisition.setStatus(
+                DRAFT
+        );
+
+
+        requisition.setSubmitDate(
+                LocalDate.now()
+        );
+
+
+        requisition.setRequisitionType(
+                "ADDITIONAL"
+        );
+
 
         addDetails(
                 requisition,
-                form.getDetails()
+                form.getDetails(),
+                form.getCause()
         );
 
-        return requisitionRepository.save(requisition);
+
+        return requisitionRepository
+                .save(
+                        requisition
+                );
     }
 
     @Transactional
@@ -113,13 +145,18 @@ public class ItemRequisitionService {
             RequisitionFormDTO form,
             int farmerId) {
 
+
         ItemRequisition requisition =
                 findOwnedRequisition(
                         requisitionId,
                         farmerId
                 );
 
-        ensureDraft(requisition);
+
+        ensureDraft(
+                requisition
+        );
+
 
         CycleRegister register =
                 findApprovedProgressRegister(
@@ -127,18 +164,34 @@ public class ItemRequisitionService {
                         farmerId
                 );
 
-        validateDetails(form.getDetails());
 
-        requisition.setCycle(register);
+        validateDetails(
+                form.getDetails(),
+                form.getCause()
+        );
 
-        requisition.getDetails().clear();
+
+        requisition.setCycle(
+                register
+        );
+
+
+        requisition
+                .getDetails()
+                .clear();
+
 
         addDetails(
                 requisition,
-                form.getDetails()
+                form.getDetails(),
+                form.getCause()
         );
 
-        return requisitionRepository.save(requisition);
+
+        return requisitionRepository
+                .save(
+                        requisition
+                );
     }
 
     @Transactional
@@ -162,14 +215,25 @@ public class ItemRequisitionService {
             int requisitionId,
             int farmerId) {
 
+
         ItemRequisition requisition =
                 findOwnedRequisition(
                         requisitionId,
                         farmerId
                 );
 
-        ensureDraft(requisition);
 
+        /*
+         * ต้องเป็น Draft เท่านั้น
+         */
+        ensureDraft(
+                requisition
+        );
+
+
+        /*
+         * ต้องมีอย่างน้อย 1 รายการ
+         */
         if (requisition.getDetails() == null
                 || requisition.getDetails().isEmpty()) {
 
@@ -178,10 +242,62 @@ public class ItemRequisitionService {
             );
         }
 
-        requisition.setStatus(SUBMITTED);
-        requisition.setSubmitDate(LocalDate.now());
 
-        requisitionRepository.save(requisition);
+        /*
+         * =====================================================
+         * REGISTER
+         * =====================================================
+         */
+
+        if (requisition.getCycle() == null) {
+
+            throw new IllegalArgumentException(
+                    "ไม่พบข้อมูลรอบเพาะปลูกของใบเบิก"
+            );
+        }
+
+
+        int registerId =
+                requisition
+                        .getCycle()
+                        .getRegisterId();
+
+
+        /*
+         * =====================================================
+         * CHECK MONTHLY QUOTA
+         * =====================================================
+         */
+
+        int used =
+                getMonthlyRequisitionUsedCount(
+                        farmerId,
+                        registerId
+                );
+
+
+        if (used >= MONTHLY_REQUISITION_LIMIT) {
+
+            throw new IllegalArgumentException(
+                    "เดือนนี้คุณใช้สิทธิ์ใบเบิกครบ "
+                    + MONTHLY_REQUISITION_LIMIT
+                    + " ครั้งแล้ว กรุณารอเดือนถัดไป"
+            );
+        }
+
+        requisition.setStatus(
+                SUBMITTED
+        );
+
+
+        requisition.setSubmitDate(
+                LocalDate.now()
+        );
+
+
+        requisitionRepository.save(
+                requisition
+        );
     }
 
     public RequisitionFormDTO createEditForm(
@@ -262,21 +378,35 @@ public class ItemRequisitionService {
                 );
     }
     private void validateDetails(
-            List<RequisitionDetailFormDTO> details) {
+            List<RequisitionDetailFormDTO> details,
+            String cause) {
 
         if (details == null || details.isEmpty()) {
+
             throw new IllegalArgumentException(
                     "ต้องมีรายการเบิกอย่างน้อย 1 รายการ"
             );
         }
 
+
+        if (cause == null
+                || cause.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "กรุณาระบุเหตุผลการเบิก"
+            );
+        }
+
+
         for (RequisitionDetailFormDTO row : details) {
 
             if (row.getItemId() == null) {
+
                 throw new IllegalArgumentException(
                         "กรุณาเลือกรายการยา/สารเคมี"
                 );
             }
+
 
             if (row.getQty() == null
                     || row.getQty() <= 0) {
@@ -286,21 +416,19 @@ public class ItemRequisitionService {
                 );
             }
 
-            if (row.getCause() == null
-                    || row.getCause().trim().isEmpty()) {
 
-                throw new IllegalArgumentException(
-                        "กรุณาระบุเหตุผลการเบิก"
-                );
-            }
-
-            Item item = itemRepository
-                    .findById(row.getItemId())
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "ไม่พบรายการสินค้า"
+            Item item =
+                    itemRepository
+                            .findById(
+                                    row.getItemId()
                             )
-                    );
+                            .orElseThrow(
+                                    () ->
+                                            new IllegalArgumentException(
+                                                    "ไม่พบรายการสินค้า"
+                                            )
+                            );
+
 
             if (!CHEMICAL.equalsIgnoreCase(
                     item.getItemType())) {
@@ -314,17 +442,23 @@ public class ItemRequisitionService {
 
     private void addDetails(
             ItemRequisition requisition,
-            List<RequisitionDetailFormDTO> rows) {
+            List<RequisitionDetailFormDTO> rows,
+            String cause) {
 
         for (RequisitionDetailFormDTO row : rows) {
 
-            Item item = itemRepository
-                    .findById(row.getItemId())
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "ไม่พบรายการสินค้า"
+            Item item =
+                    itemRepository
+                            .findById(
+                                    row.getItemId()
                             )
-                    );
+                            .orElseThrow(
+                                    () ->
+                                            new IllegalArgumentException(
+                                                    "ไม่พบรายการสินค้า"
+                                            )
+                            );
+
 
             if (!CHEMICAL.equalsIgnoreCase(
                     item.getItemType())) {
@@ -334,15 +468,34 @@ public class ItemRequisitionService {
                 );
             }
 
+
             ItemRequisitionDetail detail =
                     new ItemRequisitionDetail();
 
-            detail.setItem(item);
-            detail.setQty(row.getQty());
-            detail.setCause(row.getCause().trim());
-            detail.setUnitPrice(item.getUnitPrice());
 
-            requisition.addDetail(detail);
+            detail.setItem(
+                    item
+            );
+
+
+            detail.setQty(
+                    row.getQty()
+            );
+
+
+            detail.setCause(
+                    cause.trim()
+            );
+
+
+            detail.setUnitPrice(
+                    item.getUnitPrice()
+            );
+
+
+            requisition.addDetail(
+                    detail
+            );
         }
     }
 
@@ -357,4 +510,299 @@ public class ItemRequisitionService {
             );
         }
     }
+    
+    @Transactional
+    public ItemRequisition reviewRequisition(int requisitionId, String decision, String brokerRemark) {
+
+        ItemRequisition requisition = requisitionRepository.findById(requisitionId)
+                .orElseThrow(() -> new IllegalArgumentException("ไม่พบใบเบิก"));
+
+        if (!"SUBMITTED".equalsIgnoreCase(requisition.getStatus())) {
+            throw new IllegalArgumentException("ใบเบิกนี้ถูกพิจารณาแล้ว");
+        }
+
+        /* =========================================
+           APPROVED
+        ========================================= */
+        if ("APPROVED".equalsIgnoreCase(decision)) {
+
+            requisition.setStatus("APPROVED");
+            requisition.setBrokerRemark(null);
+
+            ItemRequisition saved = requisitionRepository.save(requisition);
+
+            /*
+             * Notification เดิมของคุณ
+             */
+
+            return saved;
+        }
+
+        /* =========================================
+           REJECTED
+        ========================================= */
+        if ("REJECTED".equalsIgnoreCase(decision)) {
+
+            if (brokerRemark == null || brokerRemark.trim().isEmpty()) {
+                throw new IllegalArgumentException("กรุณาระบุเหตุผลที่ไม่อนุมัติ");
+            }
+
+            requisition.setStatus("REJECTED");
+            requisition.setBrokerRemark(brokerRemark.trim());
+
+            ItemRequisition saved = requisitionRepository.save(requisition);
+
+            /*
+             * Notification ให้ใช้ remark ด้วย
+             *
+             * เช่น:
+             * ใบเบิก REQ3 ไม่ได้รับการอนุมัติ
+             * เนื่องจาก จำนวนที่ขอเบิกมากเกินความจำเป็น
+             */
+
+            return saved;
+        }
+
+        throw new IllegalArgumentException("ผลการพิจารณาไม่ถูกต้อง");
+    }
+    
+    @Transactional
+    public ItemRequisition saveDraft(
+            Integer farmerId,
+            RequisitionFormDTO form,
+            MultipartFile[] plotImages) {
+
+        /* =========================================
+           VALIDATE FARMER
+        ========================================= */
+
+        if (farmerId == null) {
+            throw new IllegalArgumentException(
+                    "ไม่พบข้อมูลเกษตรกร"
+            );
+        }
+
+
+        /* =========================================
+           VALIDATE FORM
+        ========================================= */
+
+        if (form == null) {
+            throw new IllegalArgumentException(
+                    "ไม่พบข้อมูลใบเบิก"
+            );
+        }
+
+
+        /* =========================================
+           VALIDATE CAUSE
+           เหตุผลรวมจาก RequisitionFormDTO
+        ========================================= */
+
+        String cause = form.getCause();
+
+        if (cause == null
+                || cause.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "กรุณาระบุเหตุผลการเบิก"
+            );
+        }
+
+        cause = cause.trim();
+
+
+        /* =========================================
+           VALIDATE DETAILS
+        ========================================= */
+
+        if (form.getDetails() == null
+                || form.getDetails().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "ต้องมีรายการเบิกอย่างน้อย 1 รายการ"
+            );
+        }
+
+
+        /* =========================================
+           COPY GLOBAL CAUSE TO EVERY DETAIL
+
+           เนื่องจาก Entity เดิมเก็บ cause
+           อยู่ใน ItemRequisitionDetail
+        ========================================= */
+
+        for (RequisitionDetailFormDTO row
+                : form.getDetails()) {
+
+            if (row != null) {
+                row.setCause(cause);
+            }
+        }
+
+
+        /* =========================================
+           VALIDATE IMAGES
+        ========================================= */
+
+        if (plotImages != null) {
+
+            int imageCount = 0;
+
+            for (MultipartFile image : plotImages) {
+
+                if (image == null || image.isEmpty()) {
+                    continue;
+                }
+
+                imageCount++;
+
+
+                if (imageCount > 5) {
+
+                    throw new IllegalArgumentException(
+                            "สามารถแนบรูปภาพได้สูงสุด 5 รูป"
+                    );
+                }
+
+
+                String contentType =
+                        image.getContentType();
+
+
+                if (contentType == null
+                        || !contentType.startsWith("image/")) {
+
+                    throw new IllegalArgumentException(
+                            "ไฟล์ที่แนบต้องเป็นรูปภาพเท่านั้น"
+                    );
+                }
+            }
+        }
+
+
+
+        return createDraft(
+                form,
+                farmerId
+        );
+    }
+    
+    
+    public int getMonthlyRequisitionUsedCount(
+            int farmerId,
+            int registerId) {
+
+        LocalDate today =
+                LocalDate.now();
+
+        YearMonth currentMonth =
+                YearMonth.from(today);
+
+        List<ItemRequisition> requisitions =
+                findFarmerRequisitions(
+                        farmerId,
+                        registerId,
+                        null
+                );
+
+        if (requisitions == null
+                || requisitions.isEmpty()) {
+
+            return 0;
+        }
+
+
+        long usedCount =
+                requisitions.stream()
+
+                        .filter(req ->
+                                req != null
+                        )
+
+                        .filter(req ->
+                                req.getRequisitionType() == null
+                                ||
+                                !INITIAL_ALLOCATION
+                                    .equalsIgnoreCase(
+                                        String.valueOf(
+                                            req.getRequisitionType()
+                                        )
+                                    )
+                        )
+
+                        .filter(req ->
+                                req.getSubmitDate() != null
+                        )
+
+                        .filter(req ->
+                                YearMonth.from(
+                                        req.getSubmitDate()
+                                )
+                                .equals(
+                                        currentMonth
+                                )
+                        )
+
+                        .filter(req -> {
+
+                            String status =
+                                    req.getStatus();
+
+                            if (status == null) {
+                                return false;
+                            }
+
+                            return SUBMITTED
+                                        .equalsIgnoreCase(status)
+                                    ||
+                                    APPROVED
+                                        .equalsIgnoreCase(status)
+                                    ||
+                                    REJECTED
+                                        .equalsIgnoreCase(status);
+                        })
+
+                        .count();
+
+
+        return (int) usedCount;
+    }
+
+
+    public int getMonthlyRequisitionRemaining(
+            int farmerId,
+            int registerId) {
+
+        int used =
+                getMonthlyRequisitionUsedCount(
+                        farmerId,
+                        registerId
+                );
+
+        return Math.max(
+                0,
+                MONTHLY_REQUISITION_LIMIT - used
+        );
+    }
+
+
+
+
+    public boolean canSubmitRequisitionThisMonth(
+            int farmerId,
+            int registerId) {
+
+        return getMonthlyRequisitionUsedCount(
+                farmerId,
+                registerId
+        ) < MONTHLY_REQUISITION_LIMIT;
+    }
+
+
+    public int getMonthlyRequisitionLimit() {
+
+        return MONTHLY_REQUISITION_LIMIT;
+    }
+    
 }

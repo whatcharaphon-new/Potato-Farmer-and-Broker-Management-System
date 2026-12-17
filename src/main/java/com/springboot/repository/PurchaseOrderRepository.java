@@ -16,5 +16,9 @@ public interface PurchaseOrderRepository
     Optional<PurchaseOrder>
         findFirstByCycleRegisterIdOrderByPurchaseDateDesc(int registerId);
     
+    List<PurchaseOrder>findByCycle_RegisterIdOrderByPurchaseDateDesc(int registerId);
+    
+    
+    
     
 }

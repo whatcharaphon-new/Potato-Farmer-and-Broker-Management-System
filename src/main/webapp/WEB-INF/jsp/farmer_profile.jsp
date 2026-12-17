@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -20,39 +21,52 @@
 		method="post"
 		enctype="multipart/form-data">
 	<div class="profile-top">
-	    <div class="avatar-box">
-	
-	        <c:choose>
-	            <c:when test="${not empty farmer.profileImagePath 
-	                           && farmer.profileImagePath ne 'default-profile.png'}">
-	
-	                <img id="profilePreview"
-	                     src="${pageContext.request.contextPath}/uploads/profile/${farmer.profileImagePath}"
-	                     class="avatar">
-	
-	            </c:when>
-	
-	            <c:otherwise>
-	
-	                <img id="profilePreview"
-	                     src="${pageContext.request.contextPath}/images/default-profile.png"
-	                     class="avatar">
-	
-	            </c:otherwise>
-	        </c:choose>
-	
-	    </div>
-	
-	    <label class="upload-btn">
-	        เปลี่ยนรูป
-	        <input type="file"
-	               name="image"
-	               accept="image/*"
-	               hidden
-	               onchange="previewProfile(this)">
-	    </label>
-	
-	</div>
+
+    <div class="avatar-box">
+
+        <c:choose>
+
+            <c:when test="${not empty farmer.profileImagePath 
+                            and farmer.profileImagePath ne 'default-profile.png'}">
+
+                <img
+                    id="profilePreview"
+                    src="${pageContext.request.contextPath}/uploads/profile/${farmer.profileImagePath}"
+                    class="avatar"
+                    alt="รูปโปรไฟล์">
+
+            </c:when>
+
+            <c:otherwise>
+
+                <img
+                    id="profilePreview"
+                    src="${pageContext.request.contextPath}/images/default-profile.png"
+                    class="avatar"
+                    alt="รูปโปรไฟล์">
+
+            </c:otherwise>
+
+        </c:choose>
+
+    </div>
+
+
+    <label class="upload-btn">
+
+        <i class="fa-solid fa-camera"></i>
+        เปลี่ยนรูป
+
+        <input
+            type="file"
+            name="image"
+            accept="image/*"
+            hidden
+            onchange="previewProfile(this)">
+
+    </label>
+
+</div>
 		
 		<div class="row">
 		

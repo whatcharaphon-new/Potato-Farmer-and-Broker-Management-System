@@ -3,6 +3,7 @@ package com.springboot.service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -100,6 +101,20 @@ public class FarmerCycleHistoryService {
          */
         BigDecimal totalQuantity = BigDecimal.ZERO;
         BigDecimal totalRevenue = BigDecimal.ZERO;
+        BigDecimal totalGrossQuantity = purchases.stream()
+                .map(PurchaseOrder::getQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalWasteQuantity = purchases.stream()
+                .map(PurchaseOrder::getWasteQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalNetQuantity = purchases.stream()
+                .map(PurchaseOrder::getNetQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         for (PurchaseOrder purchase : purchases) {
 
@@ -117,7 +132,18 @@ public class FarmerCycleHistoryService {
                         );
             }
         }
+        
+        dto.setTotalGrossQuantity(
+                totalGrossQuantity
+        );
 
+        dto.setTotalWasteQuantity(
+                totalWasteQuantity
+        );
+
+        dto.setTotalNetQuantity(
+                totalNetQuantity
+        );
         dto.setTotalQuantity(totalQuantity);
         dto.setTotalRevenue(totalRevenue);
 

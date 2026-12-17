@@ -26,6 +26,23 @@ public class PurchaseOrder {
     @ManyToOne
     @JoinColumn(name = "register_id")
     private CycleRegister cycle;
+    
+    @Column(
+    	    name = "waste_quantity",
+    	    precision = 10,
+    	    scale = 2,
+    	    nullable = false
+    	)
+    	private BigDecimal wasteQuantity = BigDecimal.ZERO;
+
+
+    	@Column(
+    	    name = "net_quantity",
+    	    precision = 10,
+    	    scale = 2,
+    	    nullable = false
+    	)
+    	private BigDecimal netQuantity;
 
     
     public PurchaseOrder() {}
@@ -50,6 +67,12 @@ public class PurchaseOrder {
 		return purchaseDate;
 	}
 
+	public BigDecimal getTotalprice() {
+		return totalprice;
+	}
+	public void setTotalprice(BigDecimal totalprice) {
+		this.totalprice = totalprice;
+	}
 	public void setPurchaseDate(LocalDate purchaseDate) {
 		this.purchaseDate = purchaseDate;
 	}
@@ -66,7 +89,7 @@ public class PurchaseOrder {
 		return totalprice;
 	}
 
-	public void setTotalprice(BigDecimal  totalpirce) {
+	public void setTotalPrice(BigDecimal  totalpirce) {
 		this.totalprice = totalpirce;
 	}
 
@@ -76,6 +99,22 @@ public class PurchaseOrder {
 
 	public void setCycle(CycleRegister cycle) {
 		this.cycle = cycle;
+	}
+	
+	public BigDecimal getWasteQuantity() {
+	    return wasteQuantity;
+	}
+
+	public void setWasteQuantity(BigDecimal wasteQuantity) {
+	    this.wasteQuantity = wasteQuantity;
+	}
+
+	public BigDecimal getNetQuantity() {
+	    return netQuantity;
+	}
+
+	public void setNetQuantity(BigDecimal netQuantity) {
+	    this.netQuantity = netQuantity;
 	}
     
     

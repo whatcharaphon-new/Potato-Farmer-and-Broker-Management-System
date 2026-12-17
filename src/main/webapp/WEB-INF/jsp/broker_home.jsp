@@ -1,152 +1,215 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="th">
+
 <head>
-<meta charset="UTF-8">
-<title>Broker Home</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หน้าแรกโบรกเกอร์ - Potato Smart Farm</title>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/broker_home.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/broker_navbar.css?v=3">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/broker_home.css?v=3">
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/css/broker_footer.css?v=1">
+    <script defer src="${pageContext.request.contextPath}/js/broker_navbar.js"></script>
 </head>
-<body>
 
-	<!-- NAVBAR -->
+<body class="broker-home-page">
 
-	<nav class="navbar">
+    <!-- Shared Navbar -->
+    <jsp:include page="/WEB-INF/jsp/fragments/broker_navbar.jsp">
+        <jsp:param name="activePage" value="home"/>
+    </jsp:include>
 
-    <div class="logo-section">
+    <!-- HERO SECTION -->
+    <section class="broker-hero">
+        <div class="broker-hero-inner">
+            <div class="broker-hero-content">
+                <span class="broker-welcome-badge">
+                    <i class="fa-solid fa-shield-halved"></i> ระบบสำหรับโบรกเกอร์
+                </span>
 
-        <div class="logo-icon">
-            <i class="fa-solid fa-seedling"></i>
+                <h1>
+                    ยินดีต้อนรับสู่ระบบ,<br>
+                    <span>คุณ <c:out value="${firstname}"/> <c:out value="${lastname}"/></span>
+                </h1>
+
+                <p>
+                    บริหารจัดการรอบเพาะปลูก อนุมัติการลงทะเบียนเกษตรกร
+                    จัดสรรปัจจัยการผลิต และติดตามผลผลิตมันฝรั่งได้อย่างเป็นระบบและมีประสิทธิภาพ
+                </p>
+
+                <div class="broker-hero-actions">
+                    <a href="${pageContext.request.contextPath}/broker/cycle/add" class="broker-primary-btn">
+                        <i class="fa-solid fa-circle-plus"></i> เพิ่มรอบเพาะปลูกใหม่
+                    </a>
+                    <a href="${pageContext.request.contextPath}/broker/cycles" class="broker-secondary-btn">
+                        <i class="fa-solid fa-calendar-check"></i> รอบเพาะปลูกทั้งหมด
+                    </a>
+                </div>
+            </div>
+
+            <!-- QUICK GUIDE (3 ขั้นตอนการจัดการ) -->
+            <div class="broker-hero-guide">
+                <div class="broker-guide-header">
+                    <div class="broker-guide-icon">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h2>3 ขั้นตอนการจัดการ</h2>
+                        <p>ภาพรวมการทำงานของโบรกเกอร์</p>
+                    </div>
+                </div>
+
+                <div class="broker-guide-step">
+                    <div class="broker-step-number step-1">1</div>
+                    <div class="broker-step-body">
+                        <strong>สร้างและเปิดรับสมัคร</strong>
+                        <span>กำหนดพันธุ์มันฝรั่ง ราคารับซื้อประกัน และโควตาเกษตรกร</span>
+                    </div>
+                </div>
+
+                <div class="broker-guide-step">
+                    <div class="broker-step-number step-2">2</div>
+                    <div class="broker-step-body">
+                        <strong>ตรวจสอบและอนุมัติ</strong>
+                        <span>พิจารณาคำขอลงทะเบียน ตรวจสอบโฉนดแปลง และจัดสรรปัจจัยการผลิต</span>
+                    </div>
+                </div>
+
+                <div class="broker-guide-step">
+                    <div class="broker-step-number step-3">3</div>
+                    <div class="broker-step-body">
+                        <strong>ติดตามและรับซื้อผลผลิต</strong>
+                        <span>ตรวจประวัติการติดตามแปลง อนุมัติใบเบิก และบันทึกการรับซื้อผลผลิต</span>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div>
-            <b>Potato Broker</b>
-            <small>ระบบจัดการมันฝรั่ง</small>
-        </div>
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="broker-home-container">
 
-    </div>
+        <!-- SECTION HEADING -->
+        <section class="broker-section-heading">
+            <div class="broker-section-title">
+                <div class="broker-section-icon">
+                    <i class="fa-solid fa-shapes"></i>
+                </div>
+                <div>
+                    <h2>เมนูการทำงานหลัก</h2>
+                    <p>เลือกเมนูการจัดการที่ต้องการเพื่อเริ่มต้นทำงานในระบบ</p>
+                </div>
+            </div>
 
-    <ul class="menu">
+            <span class="broker-section-label">
+                <i class="fa-solid fa-seedling"></i> POTATO SMART FARM
+            </span>
+        </section>
 
-        <li>
-            <a href="${pageContext.request.contextPath}/broker/home" class="active">
-                <i class="fa-solid fa-house"></i>
-                หน้าแรก
+        <!-- MENU CARDS GRID -->
+        <section class="broker-menu-grid">
+
+            <!-- CARD 1: CYCLES -->
+            <article class="broker-menu-card">
+                <div class="broker-card-top">
+                    <div class="broker-card-icon green">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <span class="broker-card-tag green-tag">การจัดการโครงการ</span>
+                </div>
+
+                <div class="broker-card-content">
+                    <h3>รอบการเพาะปลูก</h3>
+                    <p>
+                        ตรวจสอบรายชื่อรอบโครงการ ตรวจดูคำขอลงทะเบียน อนุมัติเกษตรกร
+                        และเข้าถึงกระดานสรุปผลประกอบการของแต่ละรอบ
+                    </p>
+                </div>
+
+                <a href="${pageContext.request.contextPath}/broker/cycles" class="broker-card-link green-link">
+                    <span>เข้าสู่รอบเพาะปลูก</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </article>
+
+            <!-- CARD 2: ADD CYCLE -->
+            <article class="broker-menu-card">
+                <div class="broker-card-top">
+                    <div class="broker-card-icon orange">
+                        <i class="fa-solid fa-calendar-plus"></i>
+                    </div>
+                    <span class="broker-card-tag orange-tag">สร้างรอบใหม่</span>
+                </div>
+
+                <div class="broker-card-content">
+                    <h3>เปิดรอบเพาะปลูก</h3>
+                    <p>
+                        สร้างรอบเพาะปลูกใหม่ กำหนดช่วงวันลงทะเบียน วันเริ่มลงแปลงปลูก
+                        วันเริ่มเก็บเกี่ยว ชนิดหัวพันธุ์ และกำหนดราคารับซื้อประกัน
+                    </p>
+                </div>
+
+                <a href="${pageContext.request.contextPath}/broker/cycle/add" class="broker-card-link orange-link">
+                    <span>สร้างรอบเพาะปลูก</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </article>
+
+            <!-- CARD 3: REQUISITIONS -->
+            <article class="broker-menu-card">
+                <div class="broker-card-top">
+                    <div class="broker-card-icon blue">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <span class="broker-card-tag blue-tag">ปัจจัยการผลิต</span>
+                </div>
+
+                <div class="broker-card-content">
+                    <h3>รายการใบเบิกยาและปุ๋ย</h3>
+                    <p>
+                        พิจารณาคำขอเบิกปัจจัยการผลิตเพิ่มเติม ปุ๋ย และสารเคมีทางการเกษตร
+                        ของเกษตรกรในแต่ละรอบ พร้อมบันทึกผลการอนุมัติ
+                    </p>
+                </div>
+
+                <a href="${pageContext.request.contextPath}/broker/requisitions" class="broker-card-link blue-link">
+                    <span>ตรวจสอบใบเบิก</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </article>
+
+        </section>
+
+        <!-- FOOTER INFO BANNER -->
+        <section class="broker-info-banner">
+            <div class="broker-info-icon">
+                <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div class="broker-info-text">
+                <strong>คำแนะนำการบริหารจัดการรอบเพาะปลูก</strong>
+                <p>
+                    เมื่อถึงกำหนดวันเก็บเกี่ยวของเกษตรกร โบรกเกอร์สามารถเข้าไปที่หน้ารายละเอียดของเกษตรกรที่อนุมัติแล้ว
+                    เพื่อทำการบันทึกปริมาณผลผลิตและของเสียที่รับซื้อจริงได้ทันที
+                </p>
+            </div>
+            <a href="${pageContext.request.contextPath}/broker/cycles" class="broker-info-btn">
+                <span>จัดการรอบเพาะปลูก</span>
+                <i class="fa-solid fa-arrow-right"></i>
             </a>
-        </li>
+        </section>
 
-        <li>
-            <a href="${pageContext.request.contextPath}/broker/cycles">
-                <i class="fa-solid fa-calendar-days"></i>
-                รอบเพาะปลูก
-            </a>
-        </li>
-
-        <li>
-            <a 
-               href="${pageContext.request.contextPath}/broker/requisitions">
-
-                <i class="fa-solid fa-file-lines"></i>
-                ใบเบิก
-            </a>
-        </li>
-
-    </ul>
-
-    <div class="broker-section">
-
-        <div class="broker-avatar">
-            <i class="fa-solid fa-user-tie"></i>
-        </div>
-
-        <div>
-            <b>${firstname} ${lastname}</b>
-
-            <a href="${pageContext.request.contextPath}/logout">
-                ออกจากระบบ
-            </a>
-        </div>
-
-    </div>
-
-</nav>
-	<!-- CONTENT -->
-
-	<div class="container mt-5">
-
-		<div class="welcome-section">
-
-			<div class="logo-circle">
-
-				<i class="fa-solid fa-seedling"></i>
-
-			</div>
-
-			<h1>
-				ยินดีต้อนรับ
-				${firstname}
-			</h1>
-
-			<p>ระบบจัดการรอบการเพาะปลูกมันฝรั่ง</p>
-
-		</div>
-
-		<div class="row mt-5">
-
-			<div class="col-lg-4 mb-4">
-
-				<div class="menu-card">
-
-					<div class="card-icon">
-						<i class="fa-solid fa-list-check"></i>
-					</div>
-
-					<h3>รอบการเพาะปลูก</h3>
-
-					<p>ดูและจัดการรอบการเพาะปลูกทั้งหมด</p>
-
-					<a href="${pageContext.request.contextPath}/broker/cycles">
-
-						เข้าสู่หน้า → </a>
-
-				</div>
-
-			</div>
-
-			<div class="col-lg-4 mb-4">
-
-				<div class="menu-card">
-
-					<div class="card-icon green">
-						<i class="fa-solid fa-plus"></i>
-					</div>
-
-					<h3>เพิ่มรอบเพาะปลูก</h3>
-
-					<p>สร้างรอบเพาะปลูกใหม่</p>
-
-					<a href="${pageContext.request.contextPath}/broker/cycle/add">
-
-						เข้าสู่หน้า → </a>
-
-				</div>
-
-			</div>
-
-		</div>
-
-	</div>
-
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+<jsp:include page="/WEB-INF/jsp/fragments/broker_footer.jsp"/>
 
 </body>
 </html>

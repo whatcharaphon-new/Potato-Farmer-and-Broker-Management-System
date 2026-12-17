@@ -2,6 +2,7 @@ package com.springboot.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,13 @@ public class FarmerCycleHistoryDetailService {
 
         dto.setRegister(register);
 
+
+        /*
+         * =====================================================
+         * PURCHASES
+         * =====================================================
+         */
+
         List<PurchaseOrder> purchases =
                 purchaseOrderRepository
                     .findByCycleRegisterIdOrderByPurchaseDateAsc(
@@ -48,46 +56,127 @@ public class FarmerCycleHistoryDetailService {
 
         dto.setPurchases(purchases);
 
-        BigDecimal totalQuantity =
-                BigDecimal.ZERO;
+
+        /*
+         * =====================================================
+         * TOTAL GROSS QUANTITY
+         * ผลผลิตทั้งหมดที่นำมาส่ง
+         * =====================================================
+         */
+
+        BigDecimal totalGrossQuantity =
+                purchases.stream()
+                    .map(PurchaseOrder::getQuantity)
+                    .filter(Objects::nonNull)
+                    .reduce(
+                        BigDecimal.ZERO,
+                        BigDecimal::add
+                    );
+
+
+        /*
+         * =====================================================
+         * TOTAL WASTE
+         * ของเสีย / คัดทิ้ง
+         * =====================================================
+         */
+
+        BigDecimal totalWasteQuantity =
+                purchases.stream()
+                    .map(PurchaseOrder::getWasteQuantity)
+                    .filter(Objects::nonNull)
+                    .reduce(
+                        BigDecimal.ZERO,
+                        BigDecimal::add
+                    );
+
+
+        /*
+         * =====================================================
+         * TOTAL NET
+         * ปริมาณที่รับซื้อจริง
+         * =====================================================
+         */
+
+        BigDecimal totalNetQuantity =
+                purchases.stream()
+                    .map(PurchaseOrder::getNetQuantity)
+                    .filter(Objects::nonNull)
+                    .reduce(
+                        BigDecimal.ZERO,
+                        BigDecimal::add
+                    );
+
+
+        /*
+         * =====================================================
+         * TOTAL REVENUE
+         * =====================================================
+         */
 
         BigDecimal totalRevenue =
-                BigDecimal.ZERO;
+                purchases.stream()
+                    .map(PurchaseOrder::getTotalPrice)
+                    .filter(Objects::nonNull)
+                    .reduce(
+                        BigDecimal.ZERO,
+                        BigDecimal::add
+                    );
 
-        for (PurchaseOrder purchase : purchases) {
 
-            if (purchase.getQuantity() != null) {
-                totalQuantity = totalQuantity.add(
-                    purchase.getQuantity()
-                );
-            }
+        dto.setTotalGrossQuantity(
+            totalGrossQuantity
+        );
 
-            if (purchase.getTotalPrice() != null) {
-                totalRevenue = totalRevenue.add(
-                    purchase.getTotalPrice()
-                );
-            }
-        }
+        dto.setTotalWasteQuantity(
+            totalWasteQuantity
+        );
 
-        dto.setTotalQuantity(totalQuantity);
-        dto.setTotalRevenue(totalRevenue);
+        dto.setTotalNetQuantity(
+            totalNetQuantity
+        );
+
+        /*
+         * totalQuantity เดิม
+         * ให้หมายถึงผลผลิตที่ขายจริงหลังหักของเสีย
+         */
+        dto.setTotalQuantity(
+            totalNetQuantity
+        );
+
+        dto.setTotalRevenue(
+            totalRevenue
+        );
+
+
+        /*
+         * =====================================================
+         * REQUISITIONS / COST
+         * =====================================================
+         */
 
         List<ItemRequisition> requisitions =
-                itemRequisitionRepository
+        		itemRequisitionRepository
                     .findApprovedWithDetailsByRegisterId(
                         register.getRegisterId()
                     );
 
-        dto.setRequisitions(requisitions);
+        dto.setRequisitions(
+            requisitions
+        );
+
 
         BigDecimal totalCost =
                 BigDecimal.ZERO;
 
-        for (ItemRequisition requisition : requisitions) {
+
+        for (ItemRequisition requisition
+                : requisitions) {
 
             if (requisition.getDetails() == null) {
                 continue;
             }
+
 
             for (ItemRequisitionDetail detail
                     : requisition.getDetails()) {
@@ -97,22 +186,40 @@ public class FarmerCycleHistoryDetailService {
                             ? BigDecimal.ZERO
                             : detail.getUnitPrice();
 
-                BigDecimal rowTotal =
+
+                BigDecimal detailCost =
                         unitPrice.multiply(
                             BigDecimal.valueOf(
                                 detail.getQty()
                             )
                         );
 
-                totalCost = totalCost.add(rowTotal);
+
+                totalCost =
+                        totalCost.add(
+                            detailCost
+                        );
             }
         }
 
-        dto.setTotalCost(totalCost);
+
+        dto.setTotalCost(
+            totalCost
+        );
+
+
+        /*
+         * =====================================================
+         * NET INCOME
+         * =====================================================
+         */
 
         dto.setNetIncome(
-            totalRevenue.subtract(totalCost)
+            totalRevenue.subtract(
+                totalCost
+            )
         );
+
 
         return dto;
     }
