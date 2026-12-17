@@ -1,18 +1,28 @@
+# Potato Farmer and Broker Management System
+
+Web application for potato farmer and broker management.
+
 ## Database
 
 Import the SQL dump before running the application.
 
-```bash
+### Create Database
+
+```sql
 CREATE DATABASE potato_system_db;
 ```
 
-Import
+### Import Database
+
+Import the SQL dump file:
 
 ```text
 database/potato_system_db.sql
 ```
-Exaxmple data
-```text
-Broker | username : broker1  password: 123456
-Farmer | username : new_farmer password : 123456
-```
+
+### Example Accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Broker | broker1 | 123456 |
+| Farmer | new_farmer | 123456 |
